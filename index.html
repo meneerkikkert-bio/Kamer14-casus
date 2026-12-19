@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Het raadsel van kamer 14</title>
+<style>
+:root{--ink:#14232c;--mut:#5b6c76;--bg:#e9eff2;--card:#fff;--line:#d3dde2;--acc:#1f7f86;--ok:#1e8a4c;--bad:#c0392b;--warn:#c98a00;
+--hema:#b8322a;--cardio:#7b3fa0;--vaat:#2563a8;--long:#16856f;--rol:var(--acc)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+/* monitor */
+.mon{position:sticky;top:0;z-index:10;background:#0b141a;color:#cfe;display:flex;align-items:stretch;gap:0;border-bottom:3px solid #000;min-height:74px}
+.mon .id{padding:8px 14px;border-right:1px solid #22323b;min-width:190px}
+.mon .id b{display:block;color:#fff;font-size:15px;letter-spacing:.5px}
+.mon .id span{font-size:12px;color:#8aa}
+.ecg{flex:1;min-width:120px;position:relative}
+.ecg canvas{width:100%;height:100%;display:block}
+.vit{display:flex}
+.v{padding:6px 12px;border-left:1px solid #22323b;font-family:"SF Mono",Menlo,Consolas,monospace;min-width:86px}
+.v small{display:block;font-size:10px;letter-spacing:1px;opacity:.8}
+.v b{font-size:26px;line-height:1.1;font-weight:600}
+.v i{font-style:normal;font-size:11px;opacity:.75}
+.hr{color:#3df06b}.bp{color:#ff5a5a}.rr{color:#ffd23f}.sp{color:#4fd8ff}.tp{color:#e0e0e0}
+.beat{display:inline-block;animation:beat .508s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.35)}}
+.mon .tg{background:#22323b;color:#cfe;border:0;padding:0 12px;font-size:13px;border-left:1px solid #000;white-space:nowrap}
+.mon .tg:hover{background:#2f4450}
+body.mini .mon{min-height:0;border-bottom-width:2px}
+body.mini .ecg,body.mini .mon .id span,body.mini .v i,body.mini .v br{display:none}
+body.mini .mon .id{padding:4px 12px}
+body.mini .v{padding:3px 10px;min-width:0;display:flex;align-items:baseline;gap:5px}
+body.mini .v b{font-size:16px!important}
+body.mini nav{top:40px}
+.alarm{animation:al 1.2s infinite}@keyframes al{50%{opacity:.45}}
+/* layout */
+.wrap{display:flex;max-width:1250px;margin:0 auto}
+nav{width:220px;flex-shrink:0;padding:16px 10px;position:sticky;top:78px;align-self:flex-start}
+nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;color:var(--ink);margin-bottom:2px}
+nav button .n{width:24px;height:24px;border-radius:50%;background:#c9d5db;color:#fff;font-size:13px;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+nav button.on{background:#fff;box-shadow:0 1px 3px #0002;font-weight:600}
+nav button.on .n{background:var(--rol)}
+nav button.done .n{background:var(--ok)}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav .who{margin:14px 6px 0;padding:10px;border-radius:8px;background:#fff;font-size:13px;color:var(--mut)}
+nav .who b{color:var(--rol)}
+nav .tools{margin:10px 6px;display:flex;flex-direction:column;gap:6px}
+nav .tools button{background:#fff;border:1px solid var(--line);font-size:13px;justify-content:center}
+main{flex:1;padding:16px 18px 80px;min-width:0}
+h1{font-size:26px;margin:4px 0 6px}h2{font-size:20px;margin:22px 0 8px}h3{font-size:17px;margin:14px 0 6px}
+.card{background:var(--card);border-radius:12px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px #0001;border:1px solid var(--line)}
+.steptop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--rol)}
+.timer{font-family:"SF Mono",Menlo,Consolas,monospace;background:#0b141a;color:#3df06b;border-radius:8px;padding:4px 6px 4px 12px;display:flex;align-items:center;gap:8px}
+.timer b{font-size:20px}.timer button{background:#22323b;color:#cfe;border:0;border-radius:6px;padding:3px 9px;font-size:13px}
+.timer.over b{color:#ff5a5a}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{background:var(--rol);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:220px}
+textarea,input[type=text],input[type=number],select{width:100%;font:inherit;padding:8px 10px;border:1px solid #b9c7ce;border-radius:8px;background:#fbfdfe}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--rol);outline-offset:0}
+label.l{display:block;font-weight:600;margin:10px 0 4px}
+.q{margin:14px 0;padding-top:12px;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0;padding-top:0}
+.qn{display:inline-block;background:var(--rol);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;margin-right:6px}
+.extra{background:#fff6dd;color:#7a5500}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.opt{text-align:left;border:1px solid #b9c7ce;background:#fbfdfe;border-radius:8px;padding:8px 12px}
+.opt:hover{border-color:var(--rol)}
+.opt.sel{border:2px solid var(--rol);background:#f0f7f8}
+.opt.good{border:2px solid var(--ok);background:#eaf7ef}.opt.wrong{border:2px solid var(--bad);background:#fdeeee}
+.opt:disabled{cursor:not-allowed;opacity:.6}
+.fb{margin-top:8px;padding:10px 12px;border-radius:8px;font-size:15px}
+.fb.good{background:#eaf7ef;border-left:4px solid var(--ok)}.fb.bad{background:#fdeeee;border-left:4px solid var(--bad)}.fb.info{background:#eef5fb;border-left:4px solid var(--vaat)}
+.model{display:none}.model.show{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f2f6f8;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.lab td.v1{font-family:"SF Mono",Menlo,Consolas,monospace;font-weight:600}
+.flag{color:var(--bad);font-weight:700}
+/* chips */
+.pool,.ans{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:8px;border-radius:8px}
+.pool{background:#f2f6f8;border:1px dashed #b9c7ce}
+.ans{background:#fff;border:2px solid var(--line)}
+.chip{border:1px solid #b9c7ce;background:#fff;border-radius:8px;padding:7px 10px;text-align:left;display:flex;gap:8px;align-items:flex-start}
+.ans .chip{background:#f0f7f8;border-color:var(--rol)}
+.chip .nr{font-weight:700;color:var(--rol);min-width:18px}
+.chip.good{border:2px solid var(--ok);background:#eaf7ef}.chip.wrong{border:2px solid var(--bad);background:#fdeeee}
+.arrow{color:var(--mut);text-align:center;font-size:13px;margin:-2px 0}
+/* whiteboard */
+.wb{background:#fdfdfb;border:10px solid #b8c0c4;border-radius:6px;padding:14px 18px;box-shadow:inset 0 0 30px #0000000d,0 2px 6px #0002;font-family:"Marker Felt","Segoe Print","Bradley Hand","Comic Sans MS",cursive;position:relative}
+.wb h3{font-family:inherit;color:#1d3d8f;margin:0 0 8px;font-size:22px;font-weight:normal}
+.wb .sus{display:flex;align-items:center;gap:12px;font-size:21px;color:#222;padding:3px 0;position:relative}
+.wb .sus .L{width:34px;height:34px;display:grid;place-items:center;color:#c0392b;position:relative}
+.wb .sus.circ .L::after{content:"";position:absolute;inset:-4px;border:3px solid #c0392b;border-radius:50%;transform:rotate(-8deg)}
+.wb .sus.out .t{text-decoration:line-through;text-decoration-color:#1d3d8f;text-decoration-thickness:3px;opacity:.55}
+.wb.click .sus{cursor:pointer;border-radius:6px}.wb.click .sus:hover{background:#00000008}
+.wb .st{font-size:14px;font-family:-apple-system,"Segoe UI",sans-serif;color:var(--mut);margin-left:auto}
+.wb .note{font-size:17px;color:#1d3d8f;margin-top:8px}
+/* dr huis */
+.huis{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.huis .av{width:54px;height:54px;border-radius:50%;background:#14232c;color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;font-size:15px;border:3px solid #9fb3bd}
+.huis .bub{background:#14232c;color:#f2f5f7;border-radius:4px 14px 14px 14px;padding:10px 14px;font-size:16px}
+.huis .bub b{color:#ffd23f}
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rolec{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left}
+.rolec.sel{border-width:3px}
+.rolec b{display:block;font-size:17px}
+.dossier{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dossier div{background:#f6f9fa;border-radius:8px;padding:8px 10px}
+.strook{background:#fffbe8;border:2px dashed #c98a00;border-radius:6px;padding:14px;font-size:18px;position:relative}
+.strook::before{content:"✂";position:absolute;top:-14px;left:10px;background:var(--bg);padding:0 4px;color:#c98a00}
+.lock{text-align:center;padding:30px 18px}
+.lock .pad{font-size:48px}
+.ld{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ld div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.ld div.mine{border:2px solid var(--rol)}
+.ld .r{display:flex;gap:4px;margin-top:4px}
+.ld .r button{flex:1;border:1px solid var(--line);background:#f6f9fa;border-radius:6px;font-size:12px;padding:3px 0}
+.ld .r button.s0{background:var(--ok);color:#fff}.ld .r button.s1{background:var(--warn);color:#fff}.ld .r button.s2{background:var(--bad);color:#fff}
+.nextbar{display:flex;justify-content:space-between;margin-top:20px;gap:10px;flex-wrap:wrap}
+.cornell{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.conf{display:flex;gap:6px;margin:6px 0}.conf button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:3px 12px;font-size:14px}
+.conf button.sel{background:var(--rol);color:#fff;border-color:var(--rol)}
+/* venster voor werkblad, voortgang en teamcodes */
+.ov{position:fixed;inset:0;background:#0b141acc;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px}
+.ov.hid{display:none}
+.ovb{background:#fff;border-radius:12px;max-width:820px;width:100%;padding:20px 22px;position:relative}
+.ovb .x{position:absolute;top:8px;right:10px;border:0;background:#eef3f5;border-radius:50%;width:34px;height:34px;font-size:20px}
+.ovtools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;min-height:90px;word-break:break-all}
+.recv{background:#f0f7f8;border-left:4px solid var(--rol);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:15px}
+@media print{body.printov .mon,body.printov .wrap,body.printov #chat,body.printov #pager,body.printov .ovtools,body.printov .x{display:none!important}
+ body.printov .ov{position:static;display:block;background:none;padding:0;overflow:visible}body.printov .ovb{padding:0;max-width:none}}
+/* pieper-chat dr. Huis */
+.face{display:block;width:100%;height:100%;border-radius:50%}
+#chat{position:fixed;right:16px;bottom:16px;width:360px;max-width:calc(100vw - 24px);background:#f4f6f7;border-radius:14px;box-shadow:0 8px 30px #0005;z-index:20;display:flex;flex-direction:column;max-height:65vh;overflow:hidden;border:1px solid #0b141a;transition:transform .25s,opacity .25s}
+#chat.hid{transform:translateY(20px);opacity:0;pointer-events:none}
+#chat .hd{background:#0b141a;color:#fff;display:flex;align-items:center;gap:10px;padding:8px 10px}
+#chat .hd .av{width:44px;height:44px;flex-shrink:0;border:2px solid #9fb3bd;border-radius:50%}
+#chat .hd b{display:block;font-size:15px}#chat .hd span{font-size:12px;color:#3df06b}
+#chat .hd button{margin-left:auto;background:#22323b;color:#cfe;border:0;border-radius:6px;padding:4px 10px}
+#cbody{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cm{display:flex;gap:6px;align-items:flex-end;animation:pop .3s ease-out}
+.cm .av{width:28px;height:28px;flex-shrink:0}
+.cm .t{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:15px;max-width:85%}
+.cm .t b{color:#b8322a}
+.cm.me{justify-content:flex-end}.cm.me .t{background:var(--rol);color:#fff;border:0;border-radius:14px 4px 14px 14px}
+.typing .t{color:var(--mut);font-style:italic}
+.typing .t span{animation:blink 1s infinite}.typing .t span:nth-child(2){animation-delay:.2s}.typing .t span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+@keyframes pop{from{transform:scale(.85) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#copts{padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);background:#fff}
+#copts:empty{display:none}
+#copts button{border:2px solid var(--rol);background:#fff;color:var(--ink);border-radius:20px;padding:6px 12px;text-align:left;font-size:14px}
+#copts button:hover{background:var(--rol);color:#fff}
+#pager{position:fixed;right:16px;bottom:16px;z-index:19;width:64px;height:64px;border-radius:50%;border:3px solid #0b141a;padding:0;background:#fff;box-shadow:0 4px 14px #0004}
+#pager .badge{position:absolute;top:-4px;right:-4px;background:#c0392b;color:#fff;border-radius:12px;font-size:12px;font-weight:700;padding:1px 7px;display:none}
+#pager.new .badge{display:block}#pager.new{animation:beat 1s infinite}
+main{padding-bottom:120px}
+@media (min-width:1100px){body.chatopen .wrap{margin-right:384px;max-width:none}#chat{top:auto}}
+@media (max-width:860px){#chat{right:6px;bottom:6px;max-height:55vh}.nextbar{padding-right:76px}#pager{width:54px;height:54px;right:10px;bottom:10px}}
+@media print{#chat,#pager{display:none!important}}
+@media (max-width:860px){.mon{position:static}.wrap{flex-direction:column}nav{width:auto;position:static;display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}nav .who,nav .tools{display:none}.mon{flex-wrap:wrap}.mon .id{min-width:0}.ecg{min-height:50px;order:3;flex-basis:100%}.dossier,.cornell{grid-template-columns:1fr}}
+@media print{.mon,nav,.timer,.nextbar,button{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="mon">
+  <div class="id"><b>SEH · KAMER 14</b><span>Man, 27 jr · koerier · fictieve casus</span></div>
+  <div class="ecg"><canvas id="ecg"></canvas></div>
+  <div class="vit">
+    <div class="v hr"><small>HR</small><b id="hrv">118</b> <span class="beat" id="hb">♥</span><br><i id="hrn">/min</i></div>
+    <div class="v bp"><small>NIBP</small><b style="font-size:20px">125/80</b><br><i>mmHg</i></div>
+    <div class="v rr alarm"><small>RESP</small><b>28</b><br><i>/min</i></div>
+    <div class="v sp alarm"><small>SpO₂</small><b>90</b><br><i>%</i></div>
+    <div class="v tp"><small>TEMP</small><b style="font-size:20px">37,3</b><br><i>°C</i></div>
+  </div>
+  <button class="tg" id="tg" title="Monitor kleiner of groter maken"></button>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="ov" class="ov hid"><div class="ovb"><button class="x" data-act="ovclose" title="Sluiten">×</button><div id="ovc"></div></div></div>
+<div id="chat" class="hid" aria-live="polite">
+  <div class="hd"><div class="av" id="hav"></div><div><b>dr. Huis</b><span>● pieper SEH · kamer 14</span></div><button id="cmin" title="Chat verkleinen">–</button></div>
+  <div id="cbody"></div>
+  <div id="copts"></div>
+</div>
+<button id="pager" title="Berichten van dr. Huis"><span class="badge" id="badge">!</span></button>
+<script>
+/* ===== Instellingen voor de docent ===== */
+const CODE4 = "HUIS4";   // code die de docent bij stap 4 geeft (hoofdletters maken niet uit)
+const MIN = {1:5, 2:15, 3:4, 4:12, 5:8, 6:9}; // tijd per stap in minuten (stap 3: per expert)
+/* ======================================= */
+
+const STORE = "kamer14_v1";
+let s = load();
+function load(){ try{ const x = JSON.parse(localStorage.getItem(STORE)); if(x && x.a) return x; }catch(e){} return {a:{}, max:0, step:0}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(s)); }catch(e){} }
+const A = s.a;
+const esc = t => String(t==null?"":t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const SUS = [["A","Hartinfarct"],["B","Hartfalen"],["C","Bloedarmoede"],["D","Longembolie"],["E","Hongeroedeem"]];
+
+const ROLES = {
+ hema:{naam:"Hematoloog", kleur:"var(--hema)", par:"§14.1–14.4", ld:[1,2,3,5,6],
+  focus:"Jij onderzoekt het bloed zelf: bloedcellen, bloedplasma, eiwitten en bloedstolling.",
+  lab:[["Hemoglobine (Hb)","9,1 mmol/L","8,5–11,0 mmol/L",0],["Totaal eiwit in plasma","44 g/L","60–80 g/L",1],["Albumine","15 g/L","35–50 g/L",1],["Fibrinogeen","6,5 g/L","2–4 g/L",1],["Stollingstijd","korter dan normaal","normaal",1]],
+  strook:"De patiënt eet gezond en krijgt genoeg eiwit binnen. Zijn lever werkt normaal."},
+ cardio:{naam:"Cardioloog", kleur:"var(--cardio)", par:"§14.5–14.6 (optioneel §15.3)", ld:[1,7,8,9,10,13],
+  focus:"Jij onderzoekt het hart: hartslag, slagvolume, ECG en de werking van de kamers.",
+  lab:[["Hartslag","118 /min","60–100 /min (rust)",1],["ECG","regelmatig, normaal patroon","regelmatig, normaal",0],["Slagvolume","45 mL","± 70 mL",1],["Rechterkamer (echo)","verwijd","niet verwijd",1],["Linkerkamer (echo)","normale grootte en pompkracht","normaal",0],["Hartspiertest","volgt bij stap 4","—",0]],
+  strook:"Hartspiertest: er is géén afgestorven hartspier. Na zuurstof en bloedverdunner daalt de hartslag naar 98 /min en pompt de rechterkamer weer makkelijker."},
+ vaat:{naam:"Vaatspecialist", kleur:"var(--vaat)", par:"§14.7–14.10", ld:[1,4,11,12,14,15,16],
+  focus:"Jij onderzoekt de bloedvaten: bloeddruk, haarvaten, weefselvocht en aders.",
+  lab:[["Bloeddruk","125/80 mmHg","± 120/80 mmHg",0],["Oedeem","dikke enkels (’s avonds), opgezwollen oogleden (’s ochtends)","geen",1],["Halsaders","niet opgezet","niet opgezet",0],["Echo rechterkuit","stolsel in een diepe ader","geen stolsel",1],["COD van het bloedplasma","14 mmHg","± 25 mmHg",1]],
+  strook:"De patiënt vertelt nog iets: <b>“Mijn urine schuimt.”</b>"},
+ long:{naam:"Longarts", kleur:"var(--long)", par:"§14.11–14.12 + terugblik §15.3 en §15.6", ld:[1,17,18,19],
+  focus:"Jij onderzoekt de ademhaling en de gaswisseling in de longen.",
+  lab:[["Ademfrequentie","28 /min","12–20 /min",1],["pO₂ arterieel bloed","8,0 kPa","10–13 kPa",1],["O₂-verzadiging","90%","95–100%",1],["pCO₂ arterieel bloed","4,0 kPa","4,7–6,0 kPa",1],["Longscan","rechteronderkwab krijgt wel lucht, maar géén bloed","lucht én bloed in alle kwabben",1]],
+  strook:"Urineonderzoek: er gaat <b>6 gram eiwit per dag</b> verloren via de urine. Normaal is dat vrijwel niets."}
+};
+const ROLEKEYS = ["hema","cardio","vaat","long"];
+
+/* ---------- registry for interactive parts ---------- */
+const MC = {}, ORD = {};
+function mcq(id, nr, q, o, c, fb, opts={}){
+  MC[id] = {q,o,c,fb};
+  const ch = A["mc_"+id], conf = A["cf_"+id];
+  const needConf = opts.conf && conf==null;
+  let h = `<div class="q" data-sum="mc" data-id="${id}"><span class="qn ${opts.extra?"extra":""}">${nr}</span>${q}`;
+  if(opts.conf){ h += `<div class="small mut" style="margin-top:6px">Hoe zeker ben je, vóór je antwoordt?</div><div class="conf">${["Zeker","Twijfel"].map((t,i)=>`<button data-act="conf" data-id="${id}" data-v="${i}" class="${conf===i?"sel":""}" ${ch!=null?"disabled":""}>${t}</button>`).join("")}</div>`; }
+  h += `<div class="opts">`;
+  o.forEach((t,i)=>{ let cl = "opt"; if(ch!=null){ if(i===c && ch===c) cl+=" good"; else if(i===ch) cl+=" wrong"; }
+    h += `<button class="${cl}" data-act="mc" data-id="${id}" data-i="${i}" ${needConf?"disabled":""}>${t}</button>`; });
+  h += `</div>`;
+  if(ch!=null) h += `<div class="fb ${ch===c?"good":"bad"}"><b>${ch===c?"Klopt.":"Nog niet."}</b> ${ch===c?fb:"Lees je uitslagen of de paragraaf nog eens en kies opnieuw."}</div>`;
+  return h + `</div>`;
+}
+function txt(k, label, model, rows){
+  const show = A["m_"+k];
+  return `<div class="q" data-sum="text" data-k="${k}" data-label="${esc(label.replace(/<[^>]+>/g,""))}"><label class="l">${label}</label><textarea data-k="${k}" rows="${rows||3}">${esc(A[k])}</textarea>`+
+   (model?`<button class="btn sec" style="margin-top:6px;font-size:14px" data-act="model" data-k="${k}">Vergelijk met de expertnotitie</button><div class="fb info model ${show?"show":""}" id="m_${k}">${model}</div>`:"")+`</div>`;
+}
+function field(k,label,ph){ return `<label class="l">${label}</label><input type="text" data-k="${k}" value="${esc(A[k])}" placeholder="${esc(ph||"")}">`; }
+function shuffle(arr, seed){ let h=0; for(const ch of seed) h=(h*31+ch.charCodeAt(0))>>>0; const a=arr.map((x,i)=>i);
+  for(let i=a.length-1;i>0;i--){ h=(h*1103515245+12345)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function order(id, nr, q, correct, distract, fb){
+  const items = correct.concat(distract||[]);
+  ORD[id] = {items, n:correct.length, fb};
+  const ans = A["o_"+id] || [];
+  const res = A["oc_"+id];
+  let h = `<div class="q" data-sum="order" data-id="${id}" data-label="${esc(q.replace(/<[^>]+>/g,""))}"><span class="qn">${nr}</span>${q}
+   <div class="small mut">Klik de kaartjes in de goede volgorde aan. Klik een gekozen kaartje om het terug te leggen.${distract&&distract.length?" Let op: er zitten kaartjes tussen die niet in de route horen.":""}</div>
+   <div class="row" style="margin-top:8px"><div><b class="small">Kaartjes</b><div class="pool">`;
+  shuffle(items, id).forEach(i=>{ if(!ans.includes(i)) h+=`<button class="chip" data-act="opick" data-id="${id}" data-i="${i}">${items[i]}</button>`; });
+  h += `</div></div><div><b class="small">Jouw volgorde</b><div class="ans">`;
+  ans.forEach((i,p)=>{ let cl="chip"; if(res) cl += (i===p?" good":" wrong");
+    h += (p?`<div class="arrow">↓</div>`:"")+`<button class="${cl}" data-act="oback" data-id="${id}" data-i="${i}"><span class="nr">${p+1}</span>${items[i]}</button>`; });
+  if(!ans.length) h += `<span class="small mut">Nog leeg</span>`;
+  h += `</div><button class="btn" style="margin-top:8px" data-act="ocheck" data-id="${id}" ${ans.length?"":"disabled"}>Controleer</button></div></div>`;
+  if(res){ const ok = ans.length===correct.length && ans.every((x,i)=>x===i);
+    const good = ans.filter((x,i)=>x===i).length;
+    h += ok ? `<div class="fb good"><b>Helemaal goed.</b> ${fb||""}</div>` : `<div class="fb bad"><b>${good} van de ${correct.length} op de goede plek.</b> Rood staat nog niet goed. Pas aan en controleer opnieuw.</div>`; }
+  return h + `</div>`;
+}
+function labTable(r){
+  return `<table class="lab"><tr><th>Onderzoek</th><th>Uitslag</th><th>Normaal</th></tr>`+
+   r.lab.map(x=>`<tr><td>${x[0]}</td><td class="v1">${x[1]}</td><td class="mut">${x[2]}</td></tr>`).join("")+`</table>`;
+}
+function whiteboard(mode){
+  // mode 'huis' = static with B circled; 'team' = interactive
+  if(mode==="huis") return `<div class="wb"><h3>Verdachten – kamer 14</h3>${SUS.map(x=>`<div class="sus ${x[0]==="B"?"circ":""}"><span class="L">${x[0]}</span><span class="t">${x[1]}</span></div>`).join("")}<div class="note">“Het is het hart.” – dr. Huis</div></div>`;
+  const st = A.wb || {};
+  const lab = ["?","verdacht","valt af"];
+  return `<div class="wb click" data-sum="wb"><h3>Ons whiteboard</h3>${SUS.map(x=>{const v=st[x[0]]||0;
+    return `<div class="sus ${v===1?"circ":v===2?"out":""}" data-act="wb" data-s="${x[0]}"><span class="L">${x[0]}</span><span class="t">${x[1]}</span><span class="st">${lab[v]}</span></div>`}).join("")}
+    <div class="small mut" style="font-family:-apple-system,'Segoe UI',sans-serif;margin-top:6px">Klik op een verdachte: ? → verdacht (cirkel) → valt af (doorgestreept).</div></div>`;
+}
+function huis(t){ return ""; } // dr. Huis praat nu via de pieper-chat (zie onderaan)
+function role(){ return ROLES[A.rol]; }
+
+/* ---------- per role, step 2 tasks ---------- */
+const TASKS = {
+ hema(){ return `
+  <div class="q" data-sum="check" data-id="hemachk"><span class="qn">1</span>Welke uitslagen wijken af van de normaalwaarde? Vink ze aan.
+   <div class="opts">${ROLES.hema.lab.map((x,i)=>`<label class="opt" style="display:flex;gap:8px"><input type="checkbox" data-chk="hemachk" data-i="${i}" ${(A.hemachk||[]).includes(i)?"checked":""}> ${x[0]}</label>`).join("")}</div>
+   <button class="btn" style="margin-top:8px" data-act="chk" data-id="hemachk">Controleer</button><div id="fb_hemachk">${chkFb("hemachk")}</div></div>
+  ${mcq("h2","2","Verdachte C is bloedarmoede. Wat laat het Hb zien?",["Het Hb is te laag: C past goed","Het Hb is normaal: bloedarmoede valt af","Het Hb is te hoog: het bloed is te dik"],1,"Hemoglobine in de rode bloedcellen bindt zuurstof. Een Hb van 9,1 mmol/L is normaal, dus de patiënt heeft geen bloedarmoede. Zijn zuurstoftekort heeft een andere oorzaak.")}
+  ${txt("h3","<span class='qn'>3</span>Albumine is het eiwit waarvan het meeste in het bloedplasma zit. Welke functie heeft albumine? Wat verwacht je als er veel te weinig van is?","Albumine houdt water vast in het bloed: het zorgt voor de colloïd-osmotische druk (COD). Het vervoert ook stoffen. Bij te weinig albumine blijft er minder vocht in de bloedvaten en hoopt vocht zich op in de weefsels: oedeem. <b>Overleg dit straks met de vaatspecialist.</b>")}
+  ${order("h4","4","Fibrinogeen is hoog en zijn bloed stolt sneller dan normaal. Zet de stappen van de bloedstolling op volgorde.",["De wand van een bloedvat raakt beschadigd","Bloedplaatjes hechten aan de wond en geven stoffen af","Protrombine wordt omgezet in trombine","Trombine zet fibrinogeen om in fibrine","Fibrinedraden vormen een netwerk waarin bloedcellen blijven hangen: een stolsel"],[],"Meer fibrinogeen betekent dat er sneller en meer fibrine kan ontstaan. Deze patiënt heeft dus een grotere kans op stolsels (trombose).")}
+  ${txt("h5","<span class='qn'>5</span>Spoor voor het team: het eiwitgehalte in zijn bloed is veel te laag. Bedenk drie mogelijke oorzaken. Welke vraag stel jij in het teamoverleg om te ontdekken welke oorzaak het is?","Mogelijke oorzaken: 1) te weinig eiwit eten (verdachte E), 2) de lever maakt te weinig eiwit aan, 3) het lichaam verliest eiwit, bijvoorbeeld via de nieren of de darm. Een goede vraag voor je team: <i>“Ziet iemand een aanwijzing dat hij eiwit kwijtraakt?”</i> Jij bent degene die dit spoor bewaakt.",4)}`; },
+ cardio(){ return `
+  <div class="q" data-sum="num" data-id="c1"><span class="qn">1</span>Bereken het hartminuutvolume (HMV) in L/min. <span class="mut">HMV = hartslag × slagvolume</span>
+   <div class="row" style="max-width:420px;margin-top:6px"><input type="text" inputmode="decimal" data-k="c1" value="${esc(A.c1)}" placeholder="L/min"><button class="btn" style="flex:0 0 auto;min-width:0" data-act="num" data-id="c1">Controleer</button></div><div id="fb_c1">${numFb()}</div></div>
+  ${mcq("c2","2","Het ECG is regelmatig en normaal. Wat betekent dit voor verdachte A (hartinfarct)?",["A is nu zeker uitgesloten","A wordt minder waarschijnlijk, maar de hartspiertest moet het bevestigen","A wordt juist waarschijnlijker"],1,"Bij een hartinfarct sterft een deel van de hartspier af door zuurstoftekort. Dat geeft vaak een afwijkend ECG. Een normaal ECG maakt een infarct minder waarschijnlijk; zekerheid komt pas bij stap 4.")}
+  ${mcq("c3","3","De rechterkamer is verwijd, de linkerkamer niet. Waar pompt de rechterkamer het bloed naartoe?",["Via de aorta naar het lichaam","Via de longslagader naar de longen","Via de longaders naar de linkerboezem"],1,"De rechterkamer pompt zuurstofarm bloed via de longslagader naar de longen (kleine bloedsomloop). Een verwijde rechterkamer wijst erop dat hij tegen een hogere weerstand in de longen in moet pompen.")}
+  ${txt("c4","<span class='qn'>4</span>Dr. Huis zegt: “Het is het hart” (B, hartfalen). Wat verwacht je bij een falende linkerkamer? Past dat bij deze uitslagen?","Bij een falende linkerkamer pompt die kamer te zwak: je verwacht een vergrote of slecht pompende linkerkamer en stuwing van bloed in de longen. Hier is de linkerkamer normaal en is alleen de rechterkamer verwijd. Vraag in het overleg: <i>“Wat zorgt ervoor dat de rechterkamer zo hard moet werken? Is het hart de oorzaak, of het slachtoffer?”</i>",4)}
+  ${txt("c5","<span class='qn extra'>Extra</span>(§15.3) Hoe zorgt het lichaam ervoor dat de hartslag stijgt als er te weinig zuurstof in het bloed zit?","Receptoren in de grote slagaders meten het zuurstof- en CO₂-gehalte van het bloed. Via het autonome zenuwstelsel (orthosympathisch deel) en het hormoon adrenaline gaat de hartslag omhoog. Vergelijk met de uitleg in §15.3.")}`; },
+ vaat(){ return `
+  ${mcq("v1","1","Aan het begin van een haarvat (de slagaderlijke kant) is de bloeddruk hoger dan de COD. Wat gebeurt daar?",["Vocht wordt uit het weefsel het haarvat in gezogen","Vocht wordt uit het haarvat het weefsel in geperst","Er gebeurt niets, de drukken heffen elkaar op"],1,"Aan de slagaderlijke kant perst de bloeddruk plasma (zonder de grote eiwitten) uit het haarvat: zo ontstaat weefselvocht. Aan de aderlijke kant is de bloeddruk gedaald en trekt de COD vocht terug. Wat overblijft voert het lymfevatenstelsel af.")}
+  ${mcq("v2","2","De COD is 14 mmHg in plaats van 25 mmHg. Wat is het gevolg?",["Aan de aderlijke kant wordt minder weefselvocht teruggenomen, vocht hoopt zich op","De bloeddruk stijgt, waardoor er meer vocht uit de haarvaten gaat","Er wordt meer weefselvocht teruggenomen, het weefsel droogt uit"],0,"Een lagere COD trekt minder hard aan het weefselvocht. Er blijft meer vocht achter dan het lymfevatenstelsel kan afvoeren: oedeem. Zijn bloeddruk is gewoon normaal.")}
+  ${txt("v3","<span class='qn'>3</span>Waarom zitten de zwellingen ’s avonds in zijn enkels en ’s ochtends in zijn oogleden?","Overdag zit en staat hij rechtop: door de zwaartekracht zakt het vocht naar de laagste plek, de enkels. ’s Nachts ligt hij plat. Dan verdeelt het vocht zich en hoopt het zich op in het losse weefsel rond de ogen.")}
+  ${mcq("v4","4","Hij zat 9 uur in de bus. Waarom vergroot dat de kans op een stolsel in een diepe beenader?",["De bloeddruk in de benen wordt te hoog","De spierpomp werkt nauwelijks, het bloed stroomt langzaam terug en blijft staan","De kleppen in de aders gaan kapot"],1,"Bloed in de beenaders wordt omhoog geduwd doordat de beenspieren de aders samenknijpen; kleppen voorkomen terugstromen. Bij lang stilzitten werkt die spierpomp nauwelijks, het bloed stroomt traag en kan stollen. <b>Vraag de hematoloog of zijn bloed ook makkelijker stolt.</b>")}
+  ${txt("v5","<span class='qn'>5</span>De halsaders zijn niet opgezet. Wat zegt dat over verdachte B (hartfalen)?","Als het hart het bloed niet goed kan wegpompen, hoopt het bloed zich op in de aders ervoor. Dan raken de halsaders opgezet (stuwing). Dat zie je hier niet. Het oedeem komt dan waarschijnlijk niet door een falend hart, maar door een te lage COD.")}`; },
+ long(){ return `
+  ${mcq("l1","1","Op de longscan krijgt de rechteronderkwab wél lucht, maar géén bloed. Wat betekent dit voor de gaswisseling in dat deel?",["Er is daar geen gaswisseling: er stroomt geen bloed langs de longblaasjes","De gaswisseling is normaal, er komt immers lucht","Er komt juist extra zuurstof in het bloed"],0,"Gaswisseling vindt plaats tussen de lucht in de longblaasjes en het bloed in de haarvaten eromheen. Stroomt er geen bloed, dan doet dat stuk long niet mee.")}
+  ${txt("l2","<span class='qn'>2</span>Wat kan het bloed naar de rechteronderkwab tegenhouden? Waar zou dat vandaan kunnen komen?","Een prop (embolie) in een tak van de longslagader, bijvoorbeeld een stolsel dat ergens anders is ontstaan en met het bloed is meegevoerd. <b>Vraag de vaatspecialist of er ergens een stolsel is gevonden.</b>")}
+  ${mcq("l3","3","Zijn pO₂ is laag, maar zijn pCO₂ is óók laag. Hoe kan dat?",["Hij ademt te langzaam","Hij ademt snel; via het gezonde longweefsel blaast hij extra CO₂ uit, terwijl extra O₂ opnemen nauwelijks lukt","Zijn bloed bevat te weinig hemoglobine"],1,"Door het zuurstoftekort ademt hij sneller (28/min) en blaast zo extra CO₂ uit. Het bloed dat door de gezonde longdelen stroomt, zit al bijna vol met zuurstof en kan weinig extra opnemen. Daardoor blijft de pO₂ laag terwijl de pCO₂ daalt.")}
+  ${mcq("l4","Extra","Kan bloedarmoede (C) de verzadiging van 90% verklaren?",["Ja, bij bloedarmoede is de verzadiging altijd laag","Nee: verzadiging is het percentage hemoglobine dat zuurstof draagt. Bij bloedarmoede is er minder Hb, maar dat Hb kan wel volledig verzadigd zijn"],1,"Bovendien is zijn Hb normaal (vraag de hematoloog). De lage verzadiging komt door slechte gaswisseling in de longen.",{extra:true})}`; }
+};
+function chkFb(id){
+  if(!A["chkd_"+id]) return "";
+  const sel = A[id]||[], good = ROLES.hema.lab.map((x,i)=>x[3]?i:-1).filter(i=>i>=0);
+  const ok = sel.length===good.length && good.every(i=>sel.includes(i));
+  return ok?`<div class="fb good"><b>Klopt.</b> Totaal eiwit, albumine en fibrinogeen wijken af, en het bloed stolt te snel. Het Hb is normaal.</div>`:`<div class="fb bad"><b>Nog niet.</b> Vergelijk elke uitslag met de normaalwaarde in de tabel.</div>`;
+}
+function numFb(){
+  if(!A.c1chk) return ""; const v = parseFloat(String(A.c1||"").replace(",","."));
+  if(Math.abs(v-5.31)<=0.15) return `<div class="fb good"><b>Klopt.</b> 118 × 45 mL = 5310 mL ≈ 5,3 L/min. In rust is ± 5 L/min normaal. Het hart houdt het HMV op peil door het kleine slagvolume te compenseren met een hoge hartslag.</div>`;
+  if(Math.abs(v-5310)<=20) return `<div class="fb bad"><b>Bijna.</b> Je antwoord is in mL/min. Reken om naar L/min.</div>`;
+  return `<div class="fb bad"><b>Nog niet.</b> Vermenigvuldig de hartslag met het slagvolume en reken om naar liters.</div>`;
+}
+
+/* ---------- steps ---------- */
+const STEPS = [
+ {t:"Start", r(){
+  return `<span class="tag">Spoedeisende Hulp · 23:47 uur</span><h1>Het raadsel van kamer 14</h1>
+  <p class="mut">H14 Circulatie · 6 vwo · 10voorBiologie</p>
+  ${huis("Er ligt een jonge man in kamer 14. Hij is benauwd en zijn hart gaat tekeer. Ik weet al wat het is. Maar goed, jullie zijn het team. <b>Bewijs maar dat ik ongelijk heb.</b>")}
+  <div class="card"><h2 style="margin-top:0">Inchecken</h2>
+   <div class="row"><div>${field("team","Teamnaam of -nummer","bijv. Team 3")}</div><div>${field("naam","Jouw voornaam of initialen","")}</div></div>
+   <label class="l">Kies jouw specialisme</label>
+   <div class="roles">${ROLEKEYS.map(k=>{const r=ROLES[k];return `<button class="rolec ${A.rol===k?"sel":""}" style="border-color:${A.rol===k?r.kleur:"var(--line)"}" data-act="rol" data-r="${k}"><b style="color:${r.kleur}">${r.naam}</b><span class="small mut">${r.par}</span><br><span class="small">${r.focus}</span></button>`}).join("")}</div>
+   <p class="small mut">Elk teamlid kiest een ander specialisme. Je werkt op je eigen laptop; je antwoorden worden in deze browser bewaard.</p>
+   <div class="nextbar"><span></span><button class="btn" data-act="go" data-to="1" ${A.rol?"":"disabled"}>Naar de patiënt →</button></div></div>
+  <div class="card small"><h3 style="margin-top:0">Zo werk je</h3>
+   <ol style="margin:0;padding-left:20px"><li><b>Casus</b>: lees het dossier en kies een eerste diagnose.</li><li><b>Word expert</b>: onderzoek jouw uitslagen.</li><li><b>Teamoverleg</b>: iedere expert vertelt 4 minuten, jij noteert.</li><li><b>Huis-moment</b>: nieuwe aanwijzingen (code van de docent) en de puzzel oplossen.</li><li><b>Eindcheck</b>: vier vragen. Schat eerst in hoe zeker je bent.</li><li><b>Leerdoelen en plan</b>: wat kun je al, wat ga je oefenen?</li></ol></div>`; }},
+ {t:"Casus", r(){
+  return `<span class="tag">Stap 1 · Dossier</span><h1>Kamer 14: eerste indruk</h1>
+  <div class="card"><h3 style="margin-top:0">Triage</h3>
+   <p>Een koerier van 27 jaar komt binnen op de Spoedeisende Hulp. Hij is benauwd, heeft een <b>stekende pijn rechts als hij inademt</b> en voelt zijn <b>hart bonken</b>. Hij heeft vandaag 9 uur in de bus gezeten.</p>
+   <p>Al twee weken heeft hij <b>’s avonds dikke enkels</b> en <b>’s ochtends opgezwollen oogleden</b>. Zijn <b>rechterkuit doet pijn</b>.</p>
+   <div class="dossier small"><div><b>Hartslag</b><br>118 /min</div><div><b>Bloeddruk</b><br>125/80 mmHg</div><div><b>Ademfrequentie</b><br>28 /min</div><div><b>O₂-verzadiging</b><br>90%</div><div><b>Temperatuur</b><br>37,3 °C</div><div><b>Bewustzijn</b><br>helder, angstig</div></div></div>
+  <div class="row"><div>${whiteboard("huis")}</div><div>${huis("Hartslag 118, benauwd, vocht in de benen. Klassiek. <b>Het is het hart.</b> Ik heb het al omcirkeld.")}<p class="small mut">Dr. Huis heeft vaak gelijk. Maar niet altijd.</p></div></div>
+  <div class="card"><h2 style="margin-top:0">Jouw eerste diagnose</h2>
+   <div data-sum="first"><label class="l">Welke verdachte past volgens jou nu het best?</label>
+   <div class="opts">${SUS.map(x=>`<button class="opt ${A.first===x[0]?"sel":""}" data-act="first" data-s="${x[0]}"><b>${x[0]}</b> ${x[1]}</button>`).join("")}</div>
+   <label class="l">Hoe zeker ben je? <span id="zk" class="mut">${A.zeker||3} / 5</span></label>
+   <input type="range" min="1" max="5" data-k="zeker" value="${A.zeker||3}" style="width:100%"></div>
+   ${txt("reden1","Welke twee gegevens uit het dossier steunen jouw keuze?")}
+   ${txt("vraag1","Welke informatie heb je nog nodig om zeker te zijn?")}</div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="0">← Start</button><button class="btn" data-act="go" data-to="2" ${A.first?"":"disabled"}>Word expert →</button></div>`; }},
+ {t:"Word expert", r(){ const r = role();
+  return `<span class="tag">Stap 2 · ${r.naam}</span><h1>Word expert: ${r.naam.toLowerCase()}</h1>
+  <p>${r.focus} <span class="mut">Lees ${r.par} erbij. Je hebt de voorbereiding thuis al gedaan: houd je Cornell-tabel ernaast.</span></p>
+  <div class="card"><h3 style="margin-top:0">Jouw uitslagen</h3>${labTable(r)}</div>
+  <div class="card"><h3 style="margin-top:0">Opdrachten</h3>${TASKS[A.rol]()}</div>
+  <div class="card">${txt("pitch","<b>Jouw boodschap voor het team</b> (max. 3 zinnen): wat is jouw belangrijkste uitslag, wat betekent die, en welke verdachte valt daardoor af of wordt juist verdacht?",null,4)}
+   <p class="small mut" style="margin-bottom:6px">Klaar? Maak een teamcode. Je teamgenoten plakken die bij het teamoverleg, dan zien zij jouw boodschap en antwoorden op hun eigen laptop.</p>
+   <button class="btn" data-act="tcode">Maak mijn teamcode</button></div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="1">← Casus</button><button class="btn" data-act="go" data-to="3">Naar het teamoverleg →</button></div>`; }},
+ {t:"Teamoverleg", r(){
+  const order4 = ["hema","cardio","vaat","long"];
+  return `<span class="tag">Stap 3 · Teamoverleg</span><h1>Teamoverleg</h1>
+  <p>Iedere expert vertelt <b>4 minuten</b> (start de timer opnieuw per expert). Luister, vraag door en noteer. Gebruik links een kernwoord of vraag, rechts je aantekeningen.</p>
+  <div class="card"><b>Teamcodes van je teamgenoten</b> <span class="small mut">(ontvangen: ${Object.keys(A.teamIn||{}).length} van 3)</span>
+   <div class="small mut">Plak hier de code die een teamgenoot je stuurde (bijv. via AirDrop, Teams of de chat van school). Je kunt meerdere codes tegelijk plakken.</div>
+   <textarea id="tin" class="code" placeholder="K14T:…"></textarea><button class="btn" style="margin-top:6px" data-act="tin">Toevoegen</button><div id="tinfb"></div></div>
+  ${order4.map(k=>{const r=ROLES[k], mine=k===A.rol;
+   return `<div class="card" style="border-left:5px solid ${r.kleur}"><h3 style="margin-top:0;color:${r.kleur}">${r.naam}${mine?" (dat ben jij: presenteer je boodschap)":""}</h3>
+    ${mine?`<div class="fb info">${esc(A.pitch)||"<i>Je hebt bij stap 2 nog geen boodschap geschreven.</i>"}</div>`:
+    `${recvBlock(k)}<div class="cornell"><div>${field("t3k_"+k,"Kernwoord / vraag","bijv. COD")}</div><div>${txt("t3n_"+k,"Wat vertelt deze expert? Wat betekent het voor de verdachten?")}</div></div>`}</div>`}).join("")}
+  <div class="row"><div>${whiteboard("team")}</div><div class="card" style="margin-top:0">
+   ${txt("t3sam","<b>Samenvatting</b>: wat weet het team nu? (2–3 zinnen)",null,4)}
+   ${txt("t3hart","Dr. Huis houdt vol: “Het is het hart.” Wat denken jullie nu? Wat is nog onverklaard?",null,3)}</div></div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="2">← Word expert</button><button class="btn" data-act="go" data-to="4">Naar het Huis-moment →</button></div>`; }},
+ {t:"Huis-moment", r(){
+  if(!A.code4) return `<span class="tag">Stap 4 · Huis-moment</span><h1>Het Huis-moment</h1>
+   <div class="card lock"><div class="pad">🔒</div><p>De nieuwe uitslagen liggen klaar bij de docent.<br>Vul de code in die jullie krijgen.</p>
+   <div style="max-width:260px;margin:0 auto"><input type="text" id="code" placeholder="code" style="text-align:center;font-size:20px;letter-spacing:3px"></div>
+   <button class="btn" style="margin-top:10px" data-act="code">Openen</button><div id="codefb"></div></div>
+   <div class="nextbar"><button class="btn sec" data-act="go" data-to="3">← Teamoverleg</button></div>`;
+  const r = role(), others = ROLEKEYS.filter(k=>k!==A.rol);
+  return `<span class="tag">Stap 4 · Huis-moment</span><h1>Het Huis-moment</h1>
+  ${huis("Nieuwe uitslagen. Ieder van jullie krijgt er één. <b>Lees je strookje voor aan je team.</b> En dan wil ik een verklaring die álles verklaart. Niet de helft.")}
+  <div class="card"><h3 style="margin-top:0">Jouw strookje (${r.naam.toLowerCase()})</h3><div class="strook">${r.strook}</div>
+   <h3>Strookjes van je teamgenoten</h3><p class="small mut">Luister en schrijf op wat zij voorlezen.</p>
+   ${others.map(k=>field("s4_"+k, ROLES[k].naam, "")).join("")}
+   <div style="margin-top:10px">${A.hint?`<div class="fb info"><b>Hint:</b> Waar kan eiwit het lichaam verlaten?</div>`:`<button class="btn sec" data-act="hint">Vastgelopen? Hint</button>`}</div></div>
+  <div class="card" data-sum="dd"><h2 style="margin-top:0">a. Differentiaaltabel</h2><p class="small mut">Past de verdachte bij álle gegevens? Noteer het sterkste bewijs.</p>
+   <table><tr><th>Verdachte</th><th style="width:150px">Past?</th><th>Bewijs</th></tr>
+   ${SUS.map(x=>`<tr><td><b>${x[0]}</b> ${x[1]}</td><td><select data-k="dd_${x[0]}"><option value="">kies</option>${["past","past niet","twijfel"].map(o=>`<option ${A["dd_"+x[0]]===o?"selected":""}>${o}</option>`).join("")}</select></td><td><input type="text" data-k="ddb_${x[0]}" value="${esc(A["ddb_"+x[0]])}"></td></tr>`).join("")}</table>
+   <button class="btn" style="margin-top:8px" data-act="dd">Controleer</button><div id="ddfb">${ddFb()}</div></div>
+  <div class="card"><h2 style="margin-top:0">b. De route van het stolsel</h2>
+   ${order("route","b","Volg het stolsel van de plek waar het ontstond tot de plek waar het vastliep.",["Diepe ader in de rechterkuit","Onderste holle ader","Rechterboezem","Rechterkamer","Longslagader","Tak van de longslagader naar de rechteronderkwab: hier loopt het vast"],["Linkerkamer","Aorta"],"Het stolsel komt via de grote aders in de rechterharthelft en wordt de longslagader in gepompt. In de steeds nauwere takken loopt het vast. Daarom krijgt de rechteronderkwab geen bloed meer.")}</div>
+  <div class="card"><h2 style="margin-top:0">c. Twee oorzaak-gevolgketens</h2>
+   ${order("k1","1","Keten 1: waarom heeft hij oedeem?",["Zijn nieren laten eiwit door naar de urine","Het albuminegehalte in zijn bloed daalt (15 g/L)","De COD van zijn bloedplasma daalt (14 mmHg)","Aan de aderlijke kant van de haarvaten wordt minder weefselvocht teruggenomen","Vocht hoopt zich op in de weefsels: dikke enkels en oogleden"],[],"")}
+   ${order("k2","2","Keten 2: hoe kreeg hij een longembolie?",["Eiwitverlies via de nieren; de lever maakt extra eiwitten aan, waaronder fibrinogeen","Zijn bloed stolt sneller (fibrinogeen 6,5 g/L)","9 uur stilzitten in de bus: de spierpomp werkt niet en het bloed in de beenaders stroomt traag","Er ontstaat een stolsel in een diepe ader van zijn rechterkuit","Een stuk stolsel laat los en gaat met het bloed mee naar het hart","Het stolsel blokkeert een tak van de longslagader","Minder gaswisseling: lage pO₂, benauwdheid, hoge hartslag en een overbelaste rechterkamer"],[],"Beide ketens beginnen bij dezelfde oorzaak: eiwitverlies via de nieren.")}</div>
+  <div class="card"><h2 style="margin-top:0">d. De diagnose</h2>
+   ${mcq("diag","d1","Wat is de diagnose voor zijn klachten van vandaag?",SUS.map(x=>x[0]+" "+x[1]),3,"Longembolie: een stolsel uit zijn kuit blokkeert een tak van de longslagader.")}
+   ${mcq("oorzaak","d2","Wat is de oorzaak áchter alles: het oedeem én de stollingsneiging?",["Te weinig eiwit in zijn voeding","Eiwitverlies via de nieren (urine)","Een zwakke hartspier","Te weinig rode bloedcellen"],1,"Zijn nieren laten eiwit door. Daardoor daalt de COD (oedeem) en maakt de lever extra stollingseiwitten (stolsel). Dokters noemen dit een nierziekte met eiwitverlies; de naam hoef je niet te kennen.")}
+   ${txt("nothart","<b>Het hart is niet de oorzaak, want …</b>","Er is geen afgestorven hartspier, het ECG en de linkerkamer zijn normaal en de halsaders zijn niet opgezet. De rechterkamer is verwijd omdat hij tegen een verstopte longslagader in moet pompen. Na zuurstof en bloedverdunner pompt hij weer makkelijker en daalt de hartslag naar 98. <b>Het hart is slachtoffer, niet de dader.</b>",4)}</div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="3">← Teamoverleg</button><button class="btn" data-act="go" data-to="5">Naar de eindcheck →</button></div>`; }},
+ {t:"Eindcheck", r(){
+  return `<span class="tag">Stap 5 · Eindcheck</span><h1>Eindcheck</h1>
+  <p>Werk alleen. Kies bij elke vraag eerst <b>zeker</b> of <b>twijfel</b>, en dan pas je antwoord. Zo zie je straks hoe goed je jezelf inschat.</p>
+  <div class="card">
+  ${mcq("e1","1","Een klasgenoot zegt: “Hij heeft oedeem omdat zijn bloeddruk te hoog is.” Klopt dat?",["Ja, hoge bloeddruk perst meer vocht uit de haarvaten","Nee: zijn bloeddruk is normaal; door weinig albumine is de COD laag, waardoor minder weefselvocht wordt teruggenomen","Nee: oedeem ontstaat door te veel rode bloedcellen"],1,"De bloeddruk (125/80) is normaal. Het probleem zit aan de ‘trekkende’ kant: te weinig albumine, dus een te lage COD.",{conf:true})}
+  ${mcq("e2","2","Waarom was zijn rechterkamer verwijd?",["De rechterkamer moest pompen tegen een verstopte longslagader in","De hartspier van de rechterkamer was afgestorven","De linkerkamer pompte te zwak"],0,"De embolie verhoogt de weerstand in de longslagader. De rechterkamer raakt overbelast en zet uit. Na de bloedverdunner wordt het weer beter.",{conf:true})}
+  ${mcq("e3","3","Welke twee factoren samen maakten de trombose in zijn kuit waarschijnlijk?",["Hoge bloeddruk en bloedarmoede","Lang stilzitten (geen spierpomp) en sneller stollend bloed","Te weinig eiwit eten en een zwak hart"],1,"Traag stromend bloed plus een verhoogde stollingsneiging: een gevaarlijke combinatie.",{conf:true})}
+  ${mcq("e4","4","Zijn slagvolume was 45 mL. Waarom was zijn hartslag 118 /min?",["Het hart compenseert het kleine slagvolume, zo blijft het hartminuutvolume op peil","Door koorts (37,3 °C)","Het hart was beschadigd door een infarct"],0,"118 × 45 mL ≈ 5,3 L/min: door sneller te kloppen houdt het hart het HMV op peil. 37,3 °C is geen koorts.",{conf:true})}
+  </div><div id="calib">${calib()}</div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="4">← Huis-moment</button><button class="btn" data-act="go" data-to="6">Leerdoelen en plan →</button></div>`; }},
+ {t:"Leerdoelen & plan", r(){ const r = role(), st = A.ld||{};
+  const fd = A.first ? A.first+" "+SUS.find(x=>x[0]===A.first)[1] : "–";
+  return `<span class="tag">Stap 6 · Terugblik</span><h1>Leerdoelen en plan</h1>
+  ${huis("Goed. Het was niet het hart. <b>Schrijf het niet op, ik ontken alles.</b>")}
+  <div class="card"><h3 style="margin-top:0">Leerdoelen H14</h3><p class="small mut">Pak de leerdoelenlijst van H14 erbij. Jouw leerdoelen als ${r.naam.toLowerCase()} zijn omlijnd; die moet je nu kunnen uitleggen aan een ander. Geef bij elk leerdoel aan hoe goed je het beheerst.</p>
+   <div class="ld" data-sum="ld">${Array.from({length:19},(_,i)=>i+1).map(n=>`<div class="${r.ld.includes(n)?"mine":""}"><b>Leerdoel ${n}</b><div class="r">${["kan ik","twijfel","nog niet"].map((t,j)=>`<button class="${st[n]===j?"s"+j:""}" data-act="ld" data-n="${n}" data-v="${j}">${t}</button>`).join("")}</div></div>`).join("")}</div></div>
+  <div class="card"><h3 style="margin-top:0">Reflectie</h3>
+   <p>Jouw eerste diagnose bij stap 1 was <b>${fd}</b> (zekerheid ${A.zeker||3}/5).</p>
+   ${txt("r1","Welke uitslag of welk gesprek liet jou van mening veranderen (of juist niet)?")}
+   ${txt("r2","Wat deed jij in het teamoverleg dat hielp? Wat doe je de volgende keer anders?")}
+   <div id="calib2">${calib()}</div></div>
+  <div class="card"><h3 style="margin-top:0">Mijn plan</h3>
+   ${field("p1","Welk leerdoel pak ik als eerste aan?","bijv. leerdoel 12")}
+   <label class="l">Met welke leerstrategie?</label><select data-k="p2"><option value="">kies</option>${["Cornell-aantekeningen","Conceptmap maken","Oefenvragen en zelf nakijken","Uitleggen aan een klasgenoot","Schema of tekening maken"].map(o=>`<option ${A.p2===o?"selected":""}>${o}</option>`).join("")}</select>
+   ${field("p3","Wanneer en hoe lang?","bijv. woensdag, 20 minuten")}
+   ${field("p4","Hoe weet ik dat het gelukt is?","bijv. ik kan de keten zonder boek uitleggen")}</div>
+  <div class="card"><h3 style="margin-top:0">Inleveren</h3><p class="small">Download je ingevulde werkblad en lever het in zoals je docent aangeeft.</p>
+   <button class="btn" data-act="export">Bekijk en lever mijn werkblad in</button> <button class="btn sec" data-act="savep">Voortgang bewaren</button></div>
+  <div class="card small mut"><b>Over deze casus.</b> Patiënt en casus zijn verzonnen. Dr. Huis is een fictief personage.</div>
+  <div class="nextbar"><button class="btn sec" data-act="go" data-to="5">← Eindcheck</button></div>`; }}
+];
+function ddFb(){
+  if(!A.ddchk) return "";
+  const goed = {A:"past niet",B:"past niet",C:"past niet",D:"past",E:"past niet"};
+  const why = {A:"ECG normaal en geen afgestorven hartspier.",B:"Linkerkamer normaal, halsaders niet opgezet; de rechterkamer herstelt na bloedverdunner.",C:"Hb 9,1 mmol/L is normaal.",D:"Stolsel in de kuit, longscan: lucht maar geen bloed, lage pO₂.",E:"Hij eet genoeg eiwit en zijn lever werkt; het eiwit verdwijnt via de urine."};
+  const wrong = SUS.filter(x=>A["dd_"+x[0]]!==goed[x[0]]);
+  if(!wrong.length) return `<div class="fb good"><b>Alles klopt.</b><br>${SUS.map(x=>`<b>${x[0]}</b>: ${why[x[0]]}`).join("<br>")}</div>`;
+  return `<div class="fb bad"><b>${5-wrong.length} van de 5 goed.</b> Kijk nog eens naar: ${wrong.map(x=>x[0]+" "+x[1]).join(", ")}. Gebruik de strookjes.</div>`;
+}
+function calib(){
+  const ids=["e1","e2","e3","e4"]; if(ids.some(i=>A["mc_"+i]==null)) return "";
+  let zg=0,zf=0,tg=0,tf=0; ids.forEach(i=>{const ok=A["mc1_"+i]===MC_ANS[i], z=A["cf_"+i]===0; if(z&&ok)zg++; else if(z)zf++; else if(ok)tg++; else tf++;});
+  let tip = zf? "Je was soms zeker maar had het fout. Dat zijn de belangrijkste punten om te herhalen." : tg? "Je twijfelde soms terwijl je het goed had: je weet meer dan je denkt." : "Je schatte jezelf goed in.";
+  return `<div class="fb info"><b>Hoe goed schatte je jezelf in?</b> (eerste poging)<br>Zeker én goed: ${zg} · Zeker maar fout: ${zf} · Twijfel maar goed: ${tg} · Twijfel en fout: ${tf}<br>${tip}</div>`;
+}
+const MC_ANS = {e1:1,e2:0,e3:1,e4:0};
+
+/* ---------- render ---------- */
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+let tm = {left:0, run:false, step:-1};
+function render(){
+  if(A.rol) document.documentElement.style.setProperty("--rol", ROLES[A.rol].kleur);
+  nav.innerHTML = STEPS.map((st,i)=>`<button class="${i===s.step?"on":""} ${i<s.max&&i!==s.step?"done":""}" data-act="go" data-to="${i}" ${i>s.max?"disabled":""}><span class="n">${i}</span>${st.t}</button>`).join("")+
+   (A.rol?`<div class="who">${esc(A.team||"Team ?")}<br><b>${ROLES[A.rol].naam}</b> ${esc(A.naam||"")}</div>`:"")+
+   `<div class="tools"><button data-act="export">Werkblad bekijken / inleveren</button><button data-act="savep">Voortgang bewaren</button><button data-act="loadp">Verder gaan (vorige les)</button><button data-act="reset">Opnieuw beginnen</button></div>`;
+  let h = STEPS[s.step].r();
+  if(s.step>0){ if(tm.step!==s.step){ tm={left:MIN[s.step]*60, run:false, step:s.step}; }
+    h = `<div class="steptop"><span></span><div class="timer" id="timer"><b id="tl">${fmt(tm.left)}</b><button data-act="tgo">${tm.run?"pauze":"start"}</button><button data-act="trs">↺</button></div></div>` + h; }
+  main.innerHTML = h;
+  document.getElementById("hrv").textContent = s.max>=6 ? "98" : "118";
+  document.getElementById("hrn").textContent = s.max>=6 ? "na behandeling" : "/min";
+  HR = s.max>=6 ? 98 : 118; document.getElementById("hb").style.animationDuration=(60/HR)+"s";
+}
+function fmt(t){ const n=Math.abs(t); return (t<0?"-":"")+Math.floor(n/60)+":"+String(n%60).padStart(2,"0"); }
+setInterval(()=>{ if(!tm.run) return; tm.left--; const el=document.getElementById("tl"); if(el){ el.textContent=fmt(tm.left); document.getElementById("timer").classList.toggle("over",tm.left<0);} },1000);
+
+function go(i){ s.step=i; if(i>s.max) s.max=i; save(); render(); window.scrollTo(0,0); huisStep(i); }
+
+main.addEventListener("input", e=>{
+  const k = e.target.dataset.k; if(!k) return;
+  A[k] = e.target.value; if(k==="zeker") document.getElementById("zk").textContent=e.target.value+" / 5";
+  if(k==="team"||k==="naam") renderNavOnly(); save();
+});
+main.addEventListener("change", e=>{ const c=e.target.dataset.chk; if(c){ const i=+e.target.dataset.i; let a=A[c]||[]; a=e.target.checked?[...new Set(a.concat(i))]:a.filter(x=>x!==i); A[c]=a; save(); } });
+function renderNavOnly(){ const y=scrollY; const keep=document.activeElement&&document.activeElement.dataset.k; render(); if(keep){const el=main.querySelector(`[data-k="${keep}"]`); if(el){el.focus(); const v=el.value; el.value=""; el.value=v;}} scrollTo(0,y); }
+function rerender(){ const y=scrollY; render(); scrollTo(0,y); }
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
+  const d = b.dataset, act = d.act;
+  if(act==="go") return go(+d.to);
+  if(act==="rol"){ A.rol=d.r; save(); return rerender(); }
+  if(act==="first"){ A.first=d.s; save(); return rerender(); }
+  if(act==="conf"){ A["cf_"+d.id]=+d.v; save(); return rerender(); }
+  if(act==="mc"){ const i=+d.i; if(A["mc1_"+d.id]==null) A["mc1_"+d.id]=i; A["mc_"+d.id]=i; save(); rerender();
+    if(/^e\d$/.test(d.id)){ if(i!==MC[d.id].c && A["cf_"+d.id]===0) huisEvent("zf_"+d.id,"Zeker én fout. De gevaarlijkste combinatie in de geneeskunde. Lees de uitleg."); }
+    else if(i!==MC[d.id].c) wrongAns(d.id); else rightAns(d.id);
+    if(d.id==="diag" && i===3) huisEvent("diag","Longembolie. Goed. Maar <b>waaróm</b> ontstond dat stolsel? Dat is de echte vraag.");
+    if(d.id==="diag" && i===1) huisEvent("diagB","Hartfalen? Ik voel me gevleid. Maar klopt het met de hartspiertest en de linkerkamer?");
+    if(d.id==="oorzaak" && i===1) huisEvent("oorz","Eiwitverlies via de nieren. Dat verklaart het oedeem én het stolsel. Netjes.");
+    return; }
+  if(act==="model"){ const v=(A[d.k]||"").trim(); const el=document.getElementById("m_"+d.k);
+    if(v.length<10){ el.classList.add("show"); el.innerHTML="<b>Schrijf eerst zelf een antwoord.</b> Daarna kun je het vergelijken."; return; }
+    A["m_"+d.k]=1; save(); return rerender(); }
+  if(act==="opick"){ const a=A["o_"+d.id]||[]; a.push(+d.i); A["o_"+d.id]=a; A["oc_"+d.id]=0; save(); return rerender(); }
+  if(act==="oback"){ A["o_"+d.id]=(A["o_"+d.id]||[]).filter(x=>x!==+d.i); A["oc_"+d.id]=0; save(); return rerender(); }
+  if(act==="ocheck"){ A["oc_"+d.id]=1; save(); rerender(); const o=ORD[d.id], a=A["o_"+d.id]||[];
+    if(a.length===o.n && a.every((x,j)=>x===j)) rightAns(d.id); else wrongAns(d.id); return; }
+  if(act==="chk"){ A["chkd_"+d.id]=1; save(); const f=chkFb(d.id); document.getElementById("fb_"+d.id).innerHTML=f; f.includes("Klopt")?rightAns(d.id):wrongAns(d.id); return; }
+  if(act==="num"){ A.c1chk=1; save(); const f=numFb(); document.getElementById("fb_c1").innerHTML=f; f.includes("Klopt")?rightAns("c1"):wrongAns("c1"); return; }
+  if(act==="wb"){ const w=A.wb||{}; w[d.s]=((w[d.s]||0)+1)%3; A.wb=w; save(); rerender();
+    if(d.s==="B" && w.B===2) huisEvent("wbB","Mijn verdachte doorgestreept? Dapper. Ik wil het <b>bewijs</b> in jullie aantekeningen zien.");
+    if(d.s==="D" && w.D===1) huisEvent("wbD","Longembolie omcirkeld. En waar komt dat stolsel dan vandaan?");
+    return; }
+  if(act==="code"){ const v=document.getElementById("code").value.trim().toUpperCase();
+    if(v===CODE4.toUpperCase()){ A.code4=1; save(); rerender(); huisStep(4); return; }
+    document.getElementById("codefb").innerHTML=`<div class="fb bad">Die code klopt niet. Vraag het aan je docent.</div>`; return; }
+  if(act==="hint"){ A.hint=1; save(); rerender(); huisEvent("hint","Eén vraag dan. <b>Waar kan eiwit het lichaam verlaten?</b>"); return; }
+  if(act==="dd"){ A.ddchk=1; save(); const f=ddFb(); document.getElementById("ddfb").innerHTML=f; f.includes("Alles klopt")?rightAns("dd"):wrongAns("dd"); return; }
+  if(act==="ld"){ const l=A.ld||{}; l[d.n]=+d.v; A.ld=l; save(); return rerender(); }
+  if(act==="tgo"){ tm.run=!tm.run; b.textContent=tm.run?"pauze":"start"; return; }
+  if(act==="trs"){ tm.left=MIN[s.step]*60; tm.run=false; return rerender(); }
+  if(act==="export") return exportSheet();
+  if(act==="ovclose") return closeOv();
+  if(act==="sheetdl") return download(fname("Kamer14-werkblad",".html"), window._sheet, "text/html");
+  if(act==="sheetprint"){ document.body.classList.add("printov"); setTimeout(()=>{ window.print(); },50); return; }
+  if(act==="savep") return saveProgress();
+  if(act==="savefile") return download(fname("Kamer14-voortgang",".json"), JSON.stringify({v:1,s}), "application/json");
+  if(act==="loadp") return loadProgress();
+  if(act==="loadcode") return applyProgress(document.getElementById("lcode").value);
+  if(act==="copy") return copyText(d.id, d.fb);
+  if(act==="tcode") return teamCode();
+  if(act==="tin") return teamIn();
+  if(act==="reset"){ if(confirm("Alles wissen en opnieuw beginnen? Je antwoorden gaan verloren.")){ try{localStorage.removeItem(STORE)}catch(x){} location.reload(); } }
+});
+addEventListener("afterprint",()=>document.body.classList.remove("printov"));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !ov.classList.contains("hid")) closeOv(); if(e.key==="Enter" && e.target.id==="code") document.querySelector('[data-act="code"]').click(); });
+
+/* ---------- venster, opslaan, laden, teamcodes ---------- */
+const ov=document.getElementById("ov"), ovc=document.getElementById("ovc");
+function openOv(html){ ovc.innerHTML=html; ov.classList.remove("hid"); ov.scrollTop=0; }
+function closeOv(){ ov.classList.add("hid"); document.body.classList.remove("printov"); }
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,"")))));
+const fname = (pre,ext) => (pre+"-"+(A.team||"team")+"-"+(A.rol?role().naam:"")+"-"+(A.naam||"")).replace(/[^\w\- ]+/g,"").trim().replace(/[\s-]+/g,"-").replace(/-$/,"")+ext;
+function download(name, text, type){ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }catch(e){} }
+async function copyText(id, fb){ const el=document.getElementById(id); let ok=false;
+  try{ await navigator.clipboard.writeText(el.value); ok=true; }catch(e){ try{ el.select(); ok=document.execCommand("copy"); }catch(x){} }
+  document.getElementById(fb).innerHTML = ok?`<div class="fb good">Gekopieerd.</div>`:`<div class="fb info">Kopiëren lukte niet automatisch. Selecteer de tekst en kopieer met ⌘C (Mac) of Ctrl+C.</div>`; }
+function saveProgress(){
+  const code="K14S:"+enc({v:1,s});
+  openOv(`<h2 style="margin-top:0">Voortgang bewaren</h2>
+   <p>Je antwoorden blijven op deze laptop in deze browser bewaard, ook als je de pagina sluit. Werk je een volgende les op een andere laptop of in een andere browser, of wis je je browsergeschiedenis? Bewaar dan ook een bestand.</p>
+   <div class="ovtools"><button class="btn" data-act="savefile">Download voortgangsbestand</button></div>
+   <p class="small mut">Lukt downloaden niet? Kopieer dan de code hieronder en bewaar hem, bijvoorbeeld in Notities of in een mailtje aan jezelf.</p>
+   <textarea id="scode" class="code" readonly>${code}</textarea>
+   <button class="btn sec" style="margin-top:6px" data-act="copy" data-id="scode" data-fb="scfb">Kopieer code</button><div id="scfb"></div>`); }
+function loadProgress(){
+  openOv(`<h2 style="margin-top:0">Verder gaan</h2>
+   <p>Kies je voortgangsbestand, of plak je voortgangscode. Let op: wat nu op deze laptop staat, wordt vervangen.</p>
+   <input type="file" id="lfile" accept=".json,.txt,application/json,text/plain">
+   <label class="l">Of plak je code</label><textarea id="lcode" class="code" placeholder="K14S:…"></textarea>
+   <button class="btn" style="margin-top:6px" data-act="loadcode">Laden</button><div id="lfb"></div>`);
+  document.getElementById("lfile").onchange = e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>applyProgress(r.result); r.readAsText(f); }; }
+function applyProgress(t){
+  try{ t=String(t).trim(); const o = t.startsWith("K14S:") ? dec(t.slice(5)) : JSON.parse(t);
+    if(!o.s || !o.s.a) throw 0; s=o.s; save(); location.reload(); }
+  catch(e){ document.getElementById("lfb").innerHTML=`<div class="fb bad">Dit is geen geldige voortgangscode of geen geldig voortgangsbestand.</div>`; } }
+const SHARE_KEYS = {hema:["h3","h5"], cardio:["c1","c4"], vaat:["v3","v5"], long:["l2"]};
+function teamCode(){
+  if(!A.rol) return;
+  const ans = {}; (SHARE_KEYS[A.rol]||[]).forEach(k=>{ if(A[k]) ans[k]=A[k]; });
+  const code = "K14T:"+enc({v:1, team:A.team||"", naam:A.naam||"", rol:A.rol, pitch:A.pitch||"", ans});
+  openOv(`<h2 style="margin-top:0">Jouw teamcode</h2>
+   <p>Stuur deze code naar je drie teamgenoten, bijvoorbeeld via AirDrop, Teams of de chat van school. Zij plakken hem bij <b>stap 3 · Teamoverleg</b>.</p>
+   ${A.pitch?"":`<div class="fb bad">Je hebt nog geen boodschap voor het team geschreven. Doe dat eerst.</div>`}
+   <textarea id="tcode" class="code" readonly>${code}</textarea>
+   <button class="btn" style="margin-top:6px" data-act="copy" data-id="tcode" data-fb="tcfb">Kopieer code</button><div id="tcfb"></div>
+   <p class="small mut">Pas je je boodschap later nog aan? Maak dan een nieuwe code.</p>`); }
+const ANS_LABEL = {h3:"Functie van albumine",h5:"Spoor: waarom is het eiwit laag?",c1:"Hartminuutvolume (L/min)",c4:"Past hartfalen?",v3:"Enkels ’s avonds, oogleden ’s ochtends",v5:"Halsaders en hartfalen",l2:"Wat houdt het bloed tegen?"};
+function teamIn(){
+  const raw = document.getElementById("tin").value, codes = raw.match(/K14T:[A-Za-z0-9+\/=\s]+/g)||[];
+  const msg=[]; A.teamIn = A.teamIn||{};
+  codes.forEach(c=>{ try{ const o=dec(c.slice(5).split(/K14/)[0]);
+    if(!ROLES[o.rol]) throw 0;
+    if(o.rol===A.rol){ msg.push("Dat is je eigen rol. Plak de code van een teamgenoot."); return; }
+    if(A.team && o.team && o.team.trim().toLowerCase()!==A.team.trim().toLowerCase()) msg.push(`Let op: deze code komt van “${esc(o.team)}”, niet van jouw team. Toch toegevoegd.`);
+    A.teamIn[o.rol]=o; msg.push(`Ontvangen: ${ROLES[o.rol].naam}${o.naam?" ("+esc(o.naam)+")":""}.`);
+  }catch(e){ msg.push("Eén code kon niet gelezen worden. Is hij helemaal gekopieerd?"); } });
+  if(!codes.length) msg.push("Geen teamcode gevonden. Een teamcode begint met K14T:");
+  save(); rerender(); const f=document.getElementById("tinfb"); if(f) f.innerHTML=`<div class="fb info">${msg.join("<br>")}</div>`; }
+function recvBlock(k){ const o=(A.teamIn||{})[k]; if(!o) return `<div class="small mut">Nog geen teamcode ontvangen van de ${ROLES[k].naam.toLowerCase()}.</div>`;
+  return `<div class="recv"><b>Boodschap${o.naam?" van "+esc(o.naam):""}:</b> ${esc(o.pitch)||"<i>geen boodschap</i>"}${Object.entries(o.ans||{}).map(([q,v])=>`<br><b>${ANS_LABEL[q]||q}:</b> ${esc(v)}`).join("")}</div>`; }
+
+/* ---------- export ---------- */
+function exportSheet(){
+  if(!A.rol){ alert("Kies eerst een specialisme."); return; }
+  const tmp=document.createElement("div"); let out="";
+  for(let i=1;i<STEPS.length;i++){
+    if(i===4 && !A.code4){ out+=`<h2>Stap 4 · Huis-moment</h2><p><i>Nog niet geopend.</i></p>`; continue; }
+    tmp.innerHTML = STEPS[i].r(); out += `<h2>Stap ${i} · ${STEPS[i].t}</h2>`;
+    if(i===1) out += `<p><b>Eerste diagnose:</b> ${esc(A.first||"–")} (zekerheid ${A.zeker||3}/5)</p>`;
+    if(i===2){ out += `<p><b>Rol:</b> ${role().naam}</p>`; if(A.rol==="hema") out+=`<p><b>Afwijkende uitslagen aangevinkt:</b> ${(A.hemachk||[]).map(x=>ROLES.hema.lab[x][0]).join(", ")||"–"}</p>`;
+      if(A.rol==="cardio") out+=`<p><b>HMV:</b> ${esc(A.c1||"–")} L/min</p>`; }
+    if(i===4){ out += `<p><b>Strookjes genoteerd:</b><br>${ROLEKEYS.filter(k=>k!==A.rol).map(k=>ROLES[k].naam+": "+esc(A["s4_"+k]||"–")).join("<br>")}<br><b>Hint gebruikt:</b> ${A.hint?"ja":"nee"}</p>
+      <p><b>Differentiaaltabel:</b><br>${SUS.map(x=>`${x[0]} ${x[1]}: ${esc(A["dd_"+x[0]]||"–")} – ${esc(A["ddb_"+x[0]]||"")}`).join("<br>")}</p>`; }
+    if(i===3){ const w=A.wb||{}; out += `<p><b>Whiteboard:</b> ${SUS.map(x=>x[0]+": "+["?","verdacht","valt af"][w[x[0]]||0]).join(" · ")}</p>`;
+      ROLEKEYS.filter(k=>k!==A.rol).forEach(k=>{ if(A["t3k_"+k]) out+=`<p><b>${ROLES[k].naam} – kernwoord:</b> ${esc(A["t3k_"+k])}</p>`; }); }
+    tmp.querySelectorAll("[data-sum]").forEach(el=>{ const t=el.dataset.sum, id=el.dataset.id;
+      if(t==="text") out += `<p><b>${esc(el.dataset.label)}</b><br>${esc(A[el.dataset.k]||"–").replace(/\n/g,"<br>")}</p>`;
+      if(t==="mc"){ const m=MC[id], c=A["mc_"+id], f=A["mc1_"+id]; out += `<p><b>${m.q.replace(/<[^>]+>/g,"")}</b><br>${c==null?"–":esc(m.o[c])+(c===m.c?" ✔":" ✘")}${f!=null&&f!==m.c?" (eerste poging fout)":""}${A["cf_"+id]!=null?" · "+["zeker","twijfel"][A["cf_"+id]]:""}</p>`; }
+      if(t==="order"){ const o=ORD[id], a=A["o_"+id]||[]; const ok=a.length===o.n&&a.every((x,j)=>x===j); out += `<p><b>${esc(el.dataset.label)}</b><br>${a.map((x,j)=>(j+1)+". "+o.items[x]).join("<br>")||"–"}<br>${a.length?(ok?"✔ goed":"✘ nog niet goed"):""}</p>`; }
+    });
+    if(i===5) out += calib().replace(/<[^>]*class="fb info"[^>]*>/,"<p>").replace(/<\/div>$/,"</p>");
+    if(i===6){ const l=A.ld||{}; out += `<p><b>Leerdoelen:</b><br>${Array.from({length:19},(_,j)=>j+1).map(n=>"Leerdoel "+n+": "+(l[n]==null?"–":["kan ik","twijfel","nog niet"][l[n]])+(role().ld.includes(n)?" (eigen rol)":"")).join("<br>")}</p>
+      <p><b>Plan:</b> leerdoel ${esc(A.p1||"–")} · strategie: ${esc(A.p2||"–")} · wanneer: ${esc(A.p3||"–")} · succes als: ${esc(A.p4||"–")}</p>`; }
+  }
+  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Werkblad kamer 14</title><style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;line-height:1.5;color:#14232c}h1{font-size:22px}h2{font-size:17px;border-bottom:2px solid #1f7f86;padding-bottom:3px;margin-top:26px}p{margin:8px 0}</style></head><body>
+  <h1>Het raadsel van kamer 14 – werkblad</h1><p><b>Team:</b> ${esc(A.team||"–")} · <b>Naam:</b> ${esc(A.naam||"–")} · <b>Rol:</b> ${role().naam} · <b>Datum:</b> ${new Date().toLocaleString("nl-NL")}</p>${out}
+  <h2>Kennisvragen van dr. Huis</h2><p>${Object.entries(A.quiz||{}).map(([k,r])=>esc(QUIZ[k].q)+" – "+(r.ok?"goed":"nog niet goed")+" na "+r.n+" poging(en)").join("<br>")||"–"}</p><h2>Antwoorden aan dr. Huis</h2><p>${(A.chatKeuzes||[]).map(esc).join("<br>")||"–"}</p></body></html>`;
+  window._sheet = html;
+  openOv(`<div class="ovtools"><button class="btn" data-act="sheetdl">Download als bestand</button><button class="btn sec" data-act="sheetprint">Afdrukken of bewaren als pdf</button></div>
+   <p class="small mut" style="margin-top:-6px">Lukt downloaden niet? Kies “Afdrukken” en dan “Bewaar als pdf”.</p>`+html.replace(/^[\s\S]*<body>/,"").replace(/<\/body>[\s\S]*$/,""));
+}
+
+/* ---------- ECG ---------- */
+let HR = 118;
+(function(){
+  const cv=document.getElementById("ecg"), cx=cv.getContext("2d"); let W,H,x=0,py=null,t0=performance.now(),ph=0;
+  function size(){ const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; cx.setTransform(d,0,0,d,0,0); W=r.width; H=r.height; cx.clearRect(0,0,W,H); x=0; py=null; }
+  const g=(p,m,w,a)=>a*Math.exp(-((p-m)**2)/(2*w*w));
+  const wave=p=>g(p,.15,.025,.12)+g(p,.29,.008,-.12)+g(p,.31,.01,1)+g(p,.335,.01,-.25)+g(p,.55,.05,.28);
+  function f(now){ const dt=Math.min(.05,(now-t0)/1000); t0=now; const steps=6;
+    for(let k=0;k<steps;k++){ ph=(ph+dt/steps*HR/60)%1; const nx=x+dt/steps*110;
+      const ny=H*.62-wave(ph)*H*.5; cx.clearRect(nx+1,0,14,H);
+      if(py!=null && nx<W){ cx.strokeStyle="#3df06b"; cx.lineWidth=1.6; cx.beginPath(); cx.moveTo(x,py); cx.lineTo(nx,ny); cx.stroke(); }
+      x=nx; py=ny; if(x>W){ x=0; py=null; } }
+    requestAnimationFrame(f); }
+  addEventListener("resize",size); size(); requestAnimationFrame(f);
+})();
+
+/* ---------- pieper-chat van dr. Huis ---------- */
+const FACE = `<svg viewBox="0 0 100 100" class="face" aria-label="Schets van dr. Huis"><rect width="100" height="100" fill="#f3eee2"/>
+<g fill="none" stroke="#2b2b2b" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 100C17 84 29 78 42 76L50 88L58 76C71 78 83 84 88 100" fill="#fff" stroke-width="1.8"/>
+<path d="M42 76L46 94M58 76L54 94" stroke-width="1.2"/>
+<path d="M36 81C34 92 44 97 50 97C56 97 66 92 64 81" stroke="#5a6a73" stroke-width="2.2"/>
+<circle cx="50" cy="97" r="2.6" fill="#a9b4ba" stroke="#5a6a73"/>
+<path d="M32 44C27 42 26 53 32 54M68 44C73 42 74 53 68 54" fill="#efc29d" stroke-width="1.5"/>
+<path d="M31 42C30 58 38 71 50 72C62 71 70 58 69 42C69 25 61 14 50 14C39 14 31 25 31 42Z" fill="#f0c49f" stroke-width="1.8"/>
+<path d="M31.5 28L32.5 44M68.5 28L67.5 44" stroke="#333" stroke-width="2.6" stroke-dasharray="1 1.3"/>
+<path d="M39 21C43 17.5 49 16.5 54 17.5" stroke="#fff" stroke-width="2.6" opacity=".85"/>
+<path d="M32 47C32 62 40 75 50 76C60 75 68 62 68 47C66 55 63 59 59 59.5C55 57 45 57 41 59.5C37 59 34 55 32 47Z" fill="#3b3631" stroke-width="1.2"/>
+<path d="M38 66l1 2M44 70l.5 2M55 70l-.5 2M61 66l-1 2M50 73v2M35 58l1 1.5M65 58l-1 1.5" stroke="#c9c4bd" stroke-width=".8"/>
+<path d="M42.5 61.5C45.5 67 54.5 67 57.5 61.5Z" fill="#fff" stroke-width="1.3"/>
+<path d="M44 64.5C47 66.5 53 66.5 56 64.5" stroke="#c96b6b" stroke-width="1"/>
+<path d="M35.5 37.5C39 34.8 44 34.8 47.5 37" stroke-width="3.2"/><path d="M52.5 37C56 34.8 61 34.8 64.5 37.5" stroke-width="3.2"/>
+<path d="M38.6 43.2C40.5 41.4 44 41.3 45.6 43C44 44.4 40.5 44.6 38.6 43.2Z" fill="#fff" stroke-width="1"/><path d="M54.4 43C56 41.3 59.5 41.4 61.4 43.2C59.5 44.6 56 44.4 54.4 43Z" fill="#fff" stroke-width="1"/>
+<circle cx="42.3" cy="43" r="1.5" fill="#5a3a22" stroke="none"/><circle cx="58.3" cy="43" r="1.5" fill="#5a3a22" stroke="none"/>
+<path d="M34.5 43.5l-2 .6M34.8 45.5l-1.8 1.2M65.5 43.5l2 .6M65.2 45.5l1.8 1.2" stroke="#b98b6a" stroke-width=".7"/>
+<path d="M50 43C49 49 47.5 51.5 50 53C52 53.6 53.5 52.6 53 51.5" stroke-width="1.3"/>
+</g></svg>`;
+const chat = document.getElementById("chat"), cbody = document.getElementById("cbody"), copts = document.getElementById("copts"), pager = document.getElementById("pager");
+document.getElementById("hav").innerHTML = FACE; pager.insertAdjacentHTML("afterbegin", FACE);
+A.chat = A.chat || []; A.seen = A.seen || {};
+let Q = [], busy = false;
+const say = t => Q.push({t});
+function front(item){ let i=0; while(i<Q.length && Q[i].pri) i++; item.pri=1; Q.splice(i,0,item); }
+const sayNow = t => front({t}); // reactie op een antwoord gaat vóór de rest, in volgorde
+const ask = (t, opts) => Q.push({t, opts});
+function openChat(o){ chat.classList.toggle("hid",!o); document.body.classList.toggle("chatopen",o); pager.style.display=o?"none":"block"; if(o){ pager.classList.remove("new"); cbody.scrollTop=cbody.scrollHeight; } A.chatOpen=o; save(); }
+function bubble(m){ return m.f==="me" ? `<div class="cm me"><div class="t">${m.t}</div></div>` : `<div class="cm"><div class="av">${FACE}</div><div class="t">${m.t}</div></div>`; }
+function drawChat(){ cbody.innerHTML = A.chat.map(bubble).join(""); drawOpts(); cbody.scrollTop = cbody.scrollHeight; }
+function drawOpts(){ copts.innerHTML = (A.chatOpts||[]).map((o,i)=>`<button data-copt="${i}">${o[0]}</button>`).join(""); }
+function pump(){
+  if(busy || !Q.length || (A.chatOpts && Q[0].opts)) return;
+  busy = true; const m = Q.shift();
+  if(chat.classList.contains("hid")) openChat(true);
+  cbody.insertAdjacentHTML("beforeend", `<div class="cm typing"><div class="av">${FACE}</div><div class="t">typt<span>.</span><span>.</span><span>.</span></div></div>`);
+  cbody.scrollTop = cbody.scrollHeight;
+  setTimeout(()=>{ A.chat.push({f:"h", t:m.t}); if(m.opts) A.chatOpts = m.opts; if(m.qz) A.chatQz = m.qz; save(); drawChat(); busy=false; pump(); autoHide(); },
+    Math.min(2200, 600 + m.t.replace(/<[^>]+>/g,"").length*18));
+}
+// op smalle schermen klapt de chat vanzelf in als dr. Huis klaar is
+let hideT; function autoHide(){ clearTimeout(hideT); if(innerWidth>=1100) return;
+  hideT=setTimeout(()=>{ if(!A.chatOpts && !Q.length && !busy) openChat(false); },5000); }
+copts.addEventListener("click", e=>{
+  const b = e.target.closest("[data-copt]"); if(!b) return;
+  const o = A.chatOpts[+b.dataset.copt]; A.chatOpts = null;
+  A.chat.push({f:"me", t:o[0]});
+  if(String(o[2]).startsWith("quiz:")){ const [,id,i]=o[2].split(":"); quizAnswer(id,+i); }
+  else { (A.chatKeuzes = A.chatKeuzes||[]).push(o[0]); o[1].forEach(say); }
+  if(o[2]==="hint"){ A.hint=1; if(s.step===4) rerender(); }
+  save(); drawChat(); pump();
+});
+document.getElementById("cmin").onclick = ()=>openChat(false);
+pager.onclick = ()=>openChat(true);
+
+const HUIS_ROL = {
+ hema:["Zijn eiwitgehalte is laag. Dan eet hij gewoon te weinig. Verdachte E, toch?",
+  [["Kan, maar er zijn meer oorzaken",["Noem ze dan. Opdracht 5. En <b>houd dat spoor vast</b> in het teamoverleg."]],
+   ["Ja, dat zal het zijn",["Snel geconcludeerd. Wat weet je eigenlijk over zijn eetpatroon? Niks. Nog niet."]]]],
+ cardio:["Hartslag 118. Dat bewijst toch dat het hart faalt?",
+  [["Nee, een snelle hartslag kan ook compensatie zijn",["Compensatie waarvoor? <b>Reken het hartminuutvolume uit</b> en vertel het me."]],
+   ["Ja, het hart faalt",["Kijk dan eens goed naar die linkerkamer. Zeker weten?"]]]],
+ vaat:["Dikke enkels. Vocht in de benen. Hartfalen, zei ik toch?",
+  [["Oedeem kan meer oorzaken hebben",["Zoals? Kijk naar de <b>COD</b>. En naar die halsaders."]],
+   ["Klopt, hartfalen",["Dan verwacht ik opgezette halsaders. Kijk even in je tabel."]]]],
+ long:["Verzadiging 90%. Het hart pompt te weinig bloed naar de longen. Simpel.",
+  [["Kijk eerst naar de longscan",["Lucht maar geen bloed in één kwab… Interessant. <b>Wat houdt dat bloed tegen?</b>"]],
+   ["Dat klopt wel",["Dan zou de hele long slecht doorbloed zijn. Is dat zo? Kijk naar je scan."]]]]
+};
+function huisStep(i){
+  if(A.seen[i]) return; if(i===4 && !A.code4) return; if(i===0) return;
+  A.seen[i] = 1; save();
+  if(i===1){ say("Kamer 14. Koerier, 27 jaar. Benauwd, hartslag 118, dikke enkels."); say("Klassiek plaatje. <b>Het is het hart.</b> Ik heb B al omcirkeld op het whiteboard.");
+    ask("Ben je het met me eens?",[["Ja, het hart",["Verstandig. Of je hebt niet goed gelezen. Kies hieronder je eerste diagnose."]],["Nee, ik denk iets anders",["O ja? Dan wil ik straks <b>bewijs</b> zien. Geen gevoel, uitslagen."]],["Weet ik nog niet",["Eerlijk. Twijfel is gratis, maar een diagnose moet je kiezen. Doe dat hieronder."]]]); }
+  if(i===2){ const r=role(); say(`${r.naam}. Jij krijgt de uitslagen. Lees ${r.par} erbij.`); ask(HUIS_ROL[A.rol][0], HUIS_ROL[A.rol][1]);
+    say("Eerst even kijken of je thuis wel iets hebt gedaan."); quiz(A.rol+"1");
+    setTimeout(()=>{ if(s.step===2){ say("Ik verveel me. Nog een vraag."); quiz(A.rol+"2"); } }, 120000); }
+  if(i===3){ say("Teamoverleg. Ieder 4 minuten. Niet door elkaar praten. Behalve als je mij tegenspreekt.");
+    ask("Heeft iemand al iets wat mijn diagnose onderuit haalt?",[["Ja: de linkerkamer is normaal",["Hm. Maar de rechterkamer is wél verwijd. Het hart doet dus mee. Als dader of als slachtoffer? Zoek het uit."]],["Ja: er zit een stolsel in zijn kuit",["Een stolsel in de kuit. En hij is benauwd. Volg die route maar eens."]],["Nee, nog niet",["Dan luister je niet goed genoeg. <b>Vraag door</b> bij elke expert."]]]); quiz("team1"); }
+  if(i===4){ say("Nieuwe uitslagen. Ieder van jullie krijgt één strookje. <b>Lees het hardop voor.</b>"); say("Ik wil een verklaring die álles verklaart: het oedeem, het stolsel én de benauwdheid. Niet de helft.");
+    ask("Lukt het?",[["We zijn bezig",["Goed. Begin met de differentiaaltabel. Streep af wat niet past."]],["We komen er niet uit",["Eén vraag dan. <b>Waar kan eiwit het lichaam verlaten?</b>"],"hint"]]); quiz("lever1"); }
+  if(i===5){ say("Eindcheck. Alleen. Geen overleg, geen spieken."); say("En wees eerlijk over hoe zeker je bent. <b>Overmoed is in dit vak gevaarlijker dan twijfel.</b>"); }
+  if(i===6){ ask("Nou. Had ik gelijk?",[["Nee, het was een longembolie",["…","Het hart was erbij betrokken. Dus ik had half gelijk. <b>Schrijf het niet op, ik ontken alles.</b>"]],["Een beetje",["Diplomatiek. Het hart was slachtoffer, niet de dader. Ik onthoud het. Misschien."]]]);
+    say("Kijk nu wat je al kunt bij de leerdoelen. En maak een plan."); }
+  pump();
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const SNARK = ["Fout. Maar met veel zelfvertrouwen, dat moet ik je nageven.","Interessant. Volledig fout, maar interessant.","Heb je thuis de voorbereiding gedaan, of alleen de titel gelezen?","Als ik dat in het dossier zet, word ik ontslagen.","Mijn koffiezetapparaat had dit geweten.","Ik geef je één kans om te doen alsof je dat niet zei.","Nee. En zeg het niet nog eens zo hard."];
+const PRAISE = ["Goed. Ik ben bijna onder de indruk.","Klopt. Vertel het niemand, maar dat was niet slecht.","Juist. Zie je wel dat nadenken helpt.","Correct. Ik wist niet dat dat in je zat."];
+const QUIZ = {
+ hema1:{q:"Welke bloedcellen hebben geen celkern en vervoeren zuurstof?",o:["Rode bloedcellen","Witte bloedcellen","Bloedplaatjes"],c:0,ref:"Bloedplaatjes helpen bij de stolling, witte bloedcellen bij de afweer. Lees §14.1–14.4 terug: welke cel zit vol hemoglobine?"},
+ hema2:{q:"Wat is het verschil tussen bloedplasma en serum?",o:["Serum is plasma zonder stollingseiwitten zoals fibrinogeen","Serum is plasma met de bloedcellen erin","Er is geen verschil"],c:0,ref:"Laat bloed stollen en kijk wat er overblijft boven het stolsel. Wat zit er in dat stolsel? Kijk bij bloedstolling in §14.1–14.4."},
+ cardio1:{q:"Welk deel van het hart heeft de dikste spierwand?",o:["De linkerkamer","De rechterkamer","De rechterboezem"],c:0,ref:"Vraag jezelf af: welke kamer pompt het bloed door het hele lichaam, en welke alleen naar de longen? Lees §14.5–14.6."},
+ cardio2:{q:"Wat zorgt ervoor dat het bloed in het hart maar één kant op stroomt?",o:["De hartkleppen","De kransslagaders","De sinusknoop"],c:0,ref:"Kransslagaders voeden de hartspier, de sinusknoop geeft het ritme aan. Wat werkt als een deurtje dat maar één kant op opengaat? §14.5."},
+ vaat1:{q:"Welke bloedvaten hebben kleppen?",o:["Aders","Slagaders","Haarvaten"],c:0,ref:"In welke bloedvaten is de druk zo laag dat het bloed zou kunnen terugzakken? Lees §14.7–14.10."},
+ vaat2:{q:"Waar vindt de uitwisseling van stoffen tussen bloed en weefselvocht plaats?",o:["In de haarvaten","In de slagaders","In de aders"],c:0,ref:"Welk bloedvat heeft een wand van maar één cellaag dik? Lees §14.7–14.10."},
+ long1:{q:"Hoe komt zuurstof vanuit de longblaasjes in het bloed?",o:["Door diffusie","Door actief transport","Door osmose"],c:0,ref:"Zuurstof beweegt van een plek met veel naar een plek met weinig zuurstof, zonder energie te kosten. Hoe heet dat? Lees §14.11–14.12."},
+ long2:{q:"Waaraan is het meeste zuurstof in het bloed gebonden?",o:["Aan hemoglobine","Aan albumine","Het is opgelost in het plasma"],c:0,ref:"Zuurstof lost slecht op in water. Welk eiwit in de rode bloedcellen bindt het? Lees §14.11–14.12 en §15.6."},
+ team1:{q:"Vraag aan het hele team. Welke bloedsomloop loopt van de rechterkamer naar de linkerboezem?",o:["De kleine bloedsomloop","De grote bloedsomloop","De poortaderbloedsomloop"],c:0,ref:"Rechterkamer → longslagader → longen → longaders → linkerboezem. Groot of klein? Hartexpert, help je team."},
+ lever1:{q:"Welk orgaan maakt albumine en fibrinogeen?",o:["De lever","De nieren","De milt"],c:0,ref:"De nieren filteren het bloed, maar maken deze eiwitten niet. Welk orgaan is de eiwitfabriek van het bloed? Hematoloog, weet jij het?"}
+};
+function quiz(id){ const q=QUIZ[id]; A.quiz=A.quiz||{}; const r=A.quiz[id]=A.quiz[id]||{n:0,ok:false};
+  if(r.ok) return; (r.n?front:x=>Q.push(x))({t:(r.n?"Nog een keer. ":"<b>Kennisvraag.</b> ")+q.q, opts:shuffle(q.o,id+r.n).map(i=>[q.o[i],[],"quiz:"+id+":"+i])}); pump(); }
+function quizAnswer(id,i){ const q=QUIZ[id], r=A.quiz[id]; r.n++;
+  if(i===q.c){ r.ok=true; sayNow(pick(PRAISE)); }
+  else { sayNow(r.n===1 ? pick(SNARK) : "Weer fout. "+q.ref); if(r.n===1) sayNow("Denk na. "+q.ref.split(". ")[0]+"."); quiz(id); }
+  save(); }
+const DEEP = {
+ h2:["Wat doet hemoglobine ook alweer? En is 9,1 hoog, laag of normaal? Kijk naar de normaalwaarde.","Bloedarmoede betekent te weinig hemoglobine. Zoek in je tabel op of zijn Hb binnen de normaalwaarde valt."],
+ c2:["Een normaal ECG, en dan is het meteen uitgesloten? Of juist meteen waarschijnlijker? Wat meet een ECG eigenlijk?","Een ECG meet de elektrische activiteit van het hart. Een infarct kan zichtbaar zijn, maar pas onderzoek naar afgestorven hartspier geeft zekerheid. Lees §14.5–14.6."],
+ c3:["Volg het bloed. Rechterkamer, en dan? Naar het lichaam gaat het pas ná de longen.","Kleine bloedsomloop: rechterkamer → longslagader → longen → longaders → linkerboezem. Lees §14.5."],
+ v1:["Bloeddruk duwt, COD trekt. Welke van de twee is groter aan het begin van het haarvat?","Aan de slagaderlijke kant is de bloeddruk hoger dan de COD. Waar gaat het vocht dan heen? Lees de uitleg over weefselvocht in §14.7–14.10."],
+ v2:["Als de COD daalt, trekt het bloed dan harder of minder hard aan het weefselvocht?","De COD trekt vocht terug het haarvat in. Minder COD betekent minder terugname. Lees §14.7–14.10 over weefselvocht."],
+ v4:["Wat duwt het bloed in je benen omhoog naar het hart? Het hart alleen? Denk aan je kuitspieren.","Zoek de spierpomp en de kleppen in de aders op in §14.7–14.10. Wat gebeurt er als je 9 uur stilzit?"],
+ l1:["Gaswisseling gebeurt tussen lucht en… wat? Met wie wisselt de lucht gassen uit als er geen bloed is?","Gaswisseling vindt plaats tussen de longblaasjes en de haarvaten eromheen. Geen bloed, geen gaswisseling. Lees §14.11–14.12."],
+ l3:["Wat doe je zelf als je benauwd bent? Sneller ademen. Wat gebeurt er dan met je CO₂?","Snelle ademhaling blaast extra CO₂ uit via het gezonde longweefsel. O₂ opnemen lukt daar nauwelijks beter. Kijk naar §15.3."],
+ l4:["Verzadiging is een percentage. Een percentage waarvan?","Verzadiging is het deel van het hemoglobine dat zuurstof draagt. Bloedarmoede verandert het aantal Hb, niet dat percentage. Lees §14.11–14.12."],
+ diag:["Kijk naar je differentiaaltabel. Welke verdachte verklaart het stolsel én de longscan?","Stolsel in de kuit, een longkwab zonder bloed, laag zuurstof. Welke ziekte past bij alle drie?"],
+ oorzaak:["Wat stond er op de strookjes? Schuimende urine, eiwit in de urine… Waar gaat het eiwit naartoe?","Hij eet genoeg en zijn lever werkt. Het eiwit verdwijnt via de urine. Welk orgaan maakt urine?"],
+ h4:["Wat moet er eerst gebeuren voordat bloedplaatjes iets gaan doen?","Volgorde: beschadiging → bloedplaatjes → trombine → fibrine. Lees de bloedstolling terug in §14.1–14.4."],
+ route:["Kan een stolsel uit een beenader in de linkerkamer komen zonder eerst door de longen te gaan? Waarom niet?","Aders voeren bloed naar de rechterharthelft. Van daaruit gaat het eerst naar de longen. Lees §14.5 over de kleine bloedsomloop."],
+ k1:["Begin bij de bron: waar verdwijnt het eiwit? En wat doet albumine met de COD?","Eiwitverlies → albumine laag → COD laag → minder terugname van weefselvocht → oedeem. Vaatspecialist en hematoloog, overleg."],
+ k2:["Een stolsel ontstaat niet zomaar. Wat maakte zijn bloed stolseliger, en wat liet het bloed stilstaan?","Eerst de oorzaak (eiwitverlies, meer fibrinogeen), dan de omstandigheid (stilzitten), dan het stolsel en de reis naar de longen."],
+ dd:["Je laat verdachten staan die al zijn vrijgesproken. Wat zeiden de hartspiertest en het Hb?","Ga elke verdachte langs met de strookjes erbij: past dit bij álle gegevens? Eén tegenbewijs is genoeg om af te strepen."],
+ c1:["Rekenen is ook geneeskunde. Hartslag keer slagvolume, en let op de eenheden.","118 slagen per minuut, 45 mL per slag. Dat geeft mL per minuut. Hoeveel liter is dat?"],
+ hemachk:["Normaalwaarden staan er niet voor de sier. Vergelijk elke uitslag.","Leg elke uitslag naast de normaalwaarde. Hb 9,1: binnen of buiten 8,5–11,0?"]
+};
+function wrongAns(id){ const d=DEEP[id]; if(!d) return; const n=A["w_"+id]=(A["w_"+id]||0)+1; save();
+  sayNow(n===1 ? pick(SNARK)+" "+d[0] : "Nog steeds niet. "+d[1]); pump(); }
+function rightAns(id){ if(A["w_"+id] && !A["r_"+id]){ A["r_"+id]=1; save(); sayNow(pick(PRAISE)); pump(); } }
+function huisEvent(k, t){ if(A["ev_"+k]) return; A["ev_"+k]=1; save(); sayNow(t); pump(); }
+
+/* ---------- monitor in-/uitklappen ---------- */
+(function(){
+  const tg=document.getElementById("tg");
+  function set(m){ document.body.classList.toggle("mini",m); tg.textContent=m?"▾ monitor groter":"▴ monitor kleiner";
+    try{localStorage.setItem(STORE+"_mini",m?"1":"0")}catch(e){} if(!m) setTimeout(()=>dispatchEvent(new Event("resize")),0); }
+  let m=false; try{m=localStorage.getItem(STORE+"_mini")==="1"}catch(e){}
+  set(m); tg.addEventListener("click",()=>set(!document.body.classList.contains("mini")));
+})();
+
+render();
+drawChat();
+if(A.chat.length) openChat(A.chatOpen!==false); else pager.style.display="none";
+huisStep(s.step);
+</script>
+</body>
+</html>
