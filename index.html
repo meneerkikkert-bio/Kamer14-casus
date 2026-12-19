@@ -449,8 +449,8 @@ const STEPS = [
    <label class="l">Met welke leerstrategie?</label><select data-k="p2"><option value="">kies</option>${["Cornell-aantekeningen","Conceptmap maken","Oefenvragen en zelf nakijken","Uitleggen aan een klasgenoot","Schema of tekening maken"].map(o=>`<option ${A.p2===o?"selected":""}>${o}</option>`).join("")}</select>
    ${field("p3","Wanneer en hoe lang?","bijv. woensdag, 20 minuten")}
    ${field("p4","Hoe weet ik dat het gelukt is?","bijv. ik kan de keten zonder boek uitleggen")}</div>
-  <div class="card"><h3 style="margin-top:0">Inleveren</h3><p class="small">Download je ingevulde werkblad en lever het in zoals je docent aangeeft.</p>
-   <button class="btn" data-act="export">Bekijk en lever mijn werkblad in</button> <button class="btn sec" data-act="savep">Voortgang bewaren</button></div>
+  <div class="card"><h3 style="margin-top:0">Inleveren</h3><p class="small">Download een overzicht van al je antwoorden op deze site en lever het in zoals je docent aangeeft. Het originele papieren werkblad vind je bij stap 2 en links in het menu.</p>
+   <button class="btn" data-act="export">Bekijk en lever mijn antwoorden in</button> <button class="btn sec" data-act="savep">Voortgang bewaren</button></div>
   <div class="card small mut"><b>Over deze casus.</b> Patiënt en casus zijn verzonnen. Dr. Huis is een fictief personage.</div>
   <div class="nextbar"><button class="btn sec" data-act="go" data-to="5">← Eindcheck</button></div>`; }}
 ];
@@ -477,7 +477,7 @@ function render(){
   if(A.rol) document.documentElement.style.setProperty("--rol", ROLES[A.rol].kleur);
   nav.innerHTML = STEPS.map((st,i)=>`<button class="${i===s.step?"on":""} ${i<s.max&&i!==s.step?"done":""}" data-act="go" data-to="${i}" ${i>s.max?"disabled":""}><span class="n">${i}</span>${st.t}</button>`).join("")+
    (A.rol?`<div class="who">${esc(A.team||"Team ?")}<br><b>${ROLES[A.rol].naam}</b> ${esc(A.naam||"")}</div>`:"")+
-   `<div class="tools"><button data-act="export">Werkblad bekijken / inleveren</button><button data-act="savep">Voortgang bewaren</button><button data-act="loadp">Verder gaan (vorige les)</button><button data-act="reset">Opnieuw beginnen</button></div>`;
+   `<div class="tools">${A.rol?`<button data-act="pdf" data-k="wb">📄 Origineel werkblad (pdf)</button><button data-act="pdf" data-k="vb">📄 Voorbereiding thuis (pdf)</button>`:""}<button data-act="export">Mijn antwoorden inleveren</button><button data-act="savep">Voortgang bewaren</button><button data-act="loadp">Verder gaan (vorige les)</button><button data-act="reset">Opnieuw beginnen</button></div>`;
   let h = STEPS[s.step].r();
   if(s.step>0){ if(tm.step!==s.step){ tm={left:MIN[s.step]*60, run:false, step:s.step}; }
     h = `<div class="steptop"><span></span><div class="timer" id="timer"><b id="tl">${fmt(tm.left)}</b><button data-act="tgo">${tm.run?"pauze":"start"}</button><button data-act="trs">↺</button></div></div>` + h; }
@@ -539,7 +539,7 @@ document.addEventListener("click", e=>{
   if(act==="pdfopen") return pdfGet(d.k,true);
   if(act==="export") return exportSheet();
   if(act==="ovclose") return closeOv();
-  if(act==="sheetdl") return download(fname("Kamer14-werkblad",".html"), window._sheet, "text/html");
+  if(act==="sheetdl") return download(fname("Kamer14-antwoorden",".html"), window._sheet, "text/html");
   if(act==="sheetprint"){ document.body.classList.add("printov"); setTimeout(()=>{ window.print(); },50); return; }
   if(act==="savep") return saveProgress();
   if(act==="savefile") return download(fname("Kamer14-voortgang",".json"), JSON.stringify({v:1,s}), "application/json");
@@ -646,8 +646,8 @@ function exportSheet(){
     if(i===6){ const l=A.ld||{}; out += `<p><b>Leerdoelen:</b><br>${Array.from({length:19},(_,j)=>j+1).map(n=>"Leerdoel "+n+": "+(l[n]==null?"–":["kan ik","twijfel","nog niet"][l[n]])+(role().ld.includes(n)?" (eigen rol)":"")).join("<br>")}</p>
       <p><b>Plan:</b> leerdoel ${esc(A.p1||"–")} · strategie: ${esc(A.p2||"–")} · wanneer: ${esc(A.p3||"–")} · succes als: ${esc(A.p4||"–")}</p>`; }
   }
-  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Werkblad kamer 14</title><style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;line-height:1.5;color:#14232c}h1{font-size:22px}h2{font-size:17px;border-bottom:2px solid #1f7f86;padding-bottom:3px;margin-top:26px}p{margin:8px 0}</style></head><body>
-  <h1>Het raadsel van kamer 14 – werkblad</h1><p><b>Team:</b> ${esc(A.team||"–")} · <b>Naam:</b> ${esc(A.naam||"–")} · <b>Rol:</b> ${role().naam} · <b>Datum:</b> ${new Date().toLocaleString("nl-NL")}</p>${out}
+  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Antwoorden kamer 14</title><style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;line-height:1.5;color:#14232c}h1{font-size:22px}h2{font-size:17px;border-bottom:2px solid #1f7f86;padding-bottom:3px;margin-top:26px}p{margin:8px 0}</style></head><body>
+  <h1>Het raadsel van kamer 14 – mijn antwoorden</h1><p><b>Team:</b> ${esc(A.team||"–")} · <b>Naam:</b> ${esc(A.naam||"–")} · <b>Rol:</b> ${role().naam} · <b>Datum:</b> ${new Date().toLocaleString("nl-NL")}</p>${out}
   <h2>Kennisvragen van dr. Huis</h2><p>${Object.entries(A.quiz||{}).map(([k,r])=>esc(QUIZ[k].q)+" – "+(r.ok?"goed":"nog niet goed")+" na "+r.n+" poging(en)").join("<br>")||"–"}</p><h2>Antwoorden aan dr. Huis</h2><p>${(A.chatKeuzes||[]).map(esc).join("<br>")||"–"}</p></body></html>`;
   window._sheet = html;
   openOv(`<div class="ovtools"><button class="btn" data-act="sheetdl">Download als bestand</button><button class="btn sec" data-act="sheetprint">Afdrukken of bewaren als pdf</button></div>
